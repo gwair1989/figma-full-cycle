@@ -15,10 +15,12 @@ Maps the core capabilities (`../SKILL.md`) onto Claude Code tools.
 | Subagent explorer | `Explore` (Figma inspection, comparison) / `caveman:cavecrew-investigator` (code search) |
 | Subagent worker | `general-purpose` with an explicit list of assigned files |
 | Create/remove a worktree | `EnterWorktree` / `ExitWorktree` or `superpowers:using-git-worktrees` |
-| Show/set build defaults | xcodebuildmcp `session_show_defaults` / `session_set_defaults` (show first, then change) |
-| Build / test / run | `build_sim` / `test_sim` / `build_run_sim` (boots the simulator itself) |
-| List simulators | `list_sims`; set `simulatorId` (UDID) in defaults, never a name |
-| Simulator UI input | `snapshot_ui` → `tap`/`swipe` by `elementRef` (coordinates are not accepted) |
+| Show/set build defaults | selected provider's project/scheme/destination inspection; with XcodeBuildMCP, `session_show_defaults` / `session_set_defaults` (show first); with CLI, explicit arguments |
+| Build / test / run | discovered Apple Xcode MCP, XcodeBuildMCP (`build_sim` / `test_sim` / `build_run_sim`) or project CLI; use the selected provider's schema |
+| List simulators | selected provider's actual destination list; with XcodeBuildMCP, `list_sims` and `simulatorId` (UDID) in defaults |
+| Simulator UI input | independently discover observation/input/capture tools; XcodeBuildMCP's `snapshot_ui` → `tap`/`swipe` uses `elementRef`, other providers follow their own schema |
+| Preview rendering | independently discover Apple `RenderPreview` or another rendering route; verify destination/configuration per shared Xcode capabilities |
+| Debugging / profiling / localization | optional roles from discovery, activated only for the corresponding scoped work |
 | Physical iPhone control | bundled `device-usage` via its discovered name; use available desktop Computer Use and the skill's CLI workflow, never simulator-only input tools |
 | Figma read acquisition | `get_metadata` once for the parent map; scoped `get_design_context` as the primary child read; `get_screenshot`, `get_variable_defs`, optional `get_code_connect_map` / `get_motion_context` only for evidence gaps; `download_assets` at stage 2 |
 | Figma write boundary | never call `use_figma`, `add_code_connect_map`, `send_code_connect_mappings`, `upload_assets`, `create_new_file`, `generate_figma_design` without a separate explicit user request to modify Figma |
@@ -45,7 +47,13 @@ Roles come from `../references/capability-discovery.md`. Only the pinned rows ar
 | 6 | `adaptivity-check` | bundled `swiftui-adaptivity-check`, exact registered name | missing companion is a blocker |
 | 7 | `test-authoring` | `pfw-testing` | the project's test conventions |
 | 8 | `code-review` | `swift-code-reviewer-skill` | `/code-review`, else the built-in review path |
-| 0, 3, 5–8 | `build-run` | xcodebuildmcp | the project's own build commands |
+| 0, 3, 5–8 | `build-run` | Apple Xcode MCP or XcodeBuildMCP | the project's own build commands |
+
+The optional Xcode roles and fallback rules live in
+[capability discovery](../references/capability-discovery.md); apply
+[Xcode capabilities](../../_figma-full-cycle-shared/references/xcode-capabilities.md#discovery)
+before selecting a provider. Tool names above are examples; neither Apple MCP nor XcodeBuildMCP
+is required when the project has another working route.
 
 Stage 3 context stays `clientLanguages=swift`, `clientFrameworks=swiftui`; the exact mapping label goes only into `codeConnectLabel` of a separate `get_code_connect_map`.
 
@@ -59,7 +67,7 @@ Stage 3 context stays `clientLanguages=swift`, `clientFrameworks=swiftui`; the e
 - [ ] `design-to-code-workflow` and `platform-design-translator` were resolved independently against the live listing; the bound workflow skill is loaded before the first context call and only then appears in `skillNames`, spelled exactly as registered (with `resource:` when loaded as an MCP resource); otherwise a documented fallback was selected.
 - [ ] UI Plan template and validator are available; the self-check passes: `python3 <skill-root>/scripts/ui_plan.py validate --plan <skill-root>/templates/UI_PLAN.template.json --phase ui --allow-placeholders`.
 - [ ] Figma MCP: `ToolSearch("figma")` → `whoami` auth probe → a metadata-first call on the parent node, with the failure cause distinguished (auth / permission / node / transport). Code Connect or motion unavailable → record a `degraded` fallback, not a false global blocker; no Figma write tool was called.
-- [ ] xcodebuildmcp: `session_show_defaults` responds.
+- [ ] The selected build provider can inspect the intended project/scheme/destination. With XcodeBuildMCP, `session_show_defaults` responds; otherwise record the equivalent probe or explicit CLI configuration. Optional capabilities have independent bindings/fallbacks.
 - [ ] `FIGMA_ACCESS_TOKEN` is available (stage 5) — otherwise record it as a stage 5 blocker.
 
 Everything missing without a fallback goes out as one list in `AskUserQuestion`.

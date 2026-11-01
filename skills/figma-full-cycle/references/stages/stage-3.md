@@ -19,6 +19,13 @@ Per area:
 - **Colors** — the resolved Colors contract and rules COL-01…COL-09: the view references a semantic token, never a palette entry or an inline literal in any form, and a value with no token is a question, not an improvisation.
 - **Layout** — the resolved Layout contract and rules LAY-01…LAY-13: native flexible layout, no fixed reference canvas/global scale, no static offset layout, no screen-sized rounded mask, and no overflow artwork sizing the root stack, however the design-to-code output arrives.
 
+For supported toolchains, use [Preview evidence](../../../_figma-full-cycle-shared/references/xcode-capabilities.md#preview-evidence)
+to group deterministic fixture states and verify selected render destinations. Preview providers
+are independent of the builder; keep LAY-11's required smallest/largest source previews. Before
+editing target membership/settings, follow the same reference's **Project configuration** section.
+For an observed performance or async failure, use its optional **Diagnostics and targeted tests**
+path; successful preview rendering does not replace the build gate.
+
 ## Fallback
 
 - `design-to-code-workflow` unbound → do not fake `skillNames`, use its documented fallback.

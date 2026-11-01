@@ -30,6 +30,10 @@ relevant views; missing evidence stays an explicit question or gap.
 2. Discover available build/run, preview, capture and optional visual-review tools, or reuse caller
    bindings. Use exact registered names including namespaces. Reinvoking the owning skill is not
    a visual-review fallback.
+   For live Xcode capture read **Discovery** and, when using previews, **Preview evidence** in
+   [Xcode capabilities](xcode-capabilities.md). Discover preview rendering independently of the
+   builder; missing Apple MCP does not block another working capture route. Supplied captures
+   require provenance review, not discovery or setup of an unused tool.
 3. Existing native screenshots need no rebuild. Record build/source, device, configuration and
    freshness; supplied captures cover only recorded rows. For live capture resolve the scheme
    and actual runtimes and serialize builds. Missing access blocks affected rows only.
@@ -56,6 +60,10 @@ Write one Markdown report with:
 - One row per screen/state/configuration: target; native capture source, dimensions and path;
   mechanical command/result/JSON path or explicit `not-run` reason; reviewed evidence, findings,
   required measurements and final status.
+- For preview rows, include verified destination/runtime, preview file/name/state, effective
+  overrides, provider/Xcode build and freshness per [Preview evidence](xcode-capabilities.md#preview-evidence).
+  Distinguish preview renders from running-app captures; unavailable required overrides leave
+  the affected row open, even when the default preview renders successfully.
 - Findings, authorized fixes/rechecks, pending translations, blockers and uncovered scope.
 
 Row statuses: `passed / failed / blocked / not-run / stale`. A saved image becomes evidence only

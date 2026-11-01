@@ -40,6 +40,9 @@ COL-06/07 in the [Colors contract](../_figma-full-cycle-shared/references/colors
 3. Capture each selected screen at reference size and at least one non-reference size, using
    Preview, simulator or requested native device capture. Supplied evidence lacking either size
    leaves coverage open. Runtime navigation is outside this comparison.
+   For previews follow shared [Preview evidence](../_figma-full-cycle-shared/references/xcode-capabilities.md#preview-evidence):
+   select and verify the actual destination, fixture and overrides before recording a pair;
+   a successful default render does not establish the requested configuration.
 4. Run geometry over **every pair** when `sips` and the shared helper are available:
 
    ```bash

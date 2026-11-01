@@ -44,6 +44,12 @@ Statuses: `ready / degraded / fallback / blocked / stale`. A stage does not star
 
 Bundled skill identities use the exact registered invocation name, including plugin namespaces. Add a `physical-device-control` row bound to `device-usage` only when physical iPhone checks are requested; its absence is not a simulator-only blocker.
 
+Add `preview-render`, `simulator-ui`, `debugger`, `localization-edit` and
+`performance-diagnostics` rows only when relevant, per capability discovery. Record independent
+providers, actual probes and fallback coverage; do not mark them `ready` from version numbers or
+a running service alone. Preview provenance belongs in the visual report and local artifacts;
+build success does not prove preview/input capability.
+
 ### Figma access probe
 
 | Probe | Result | Evidence | Status |

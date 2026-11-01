@@ -97,7 +97,8 @@ if [ "$UNINSTALL" -eq 0 ]; then
       for resource in scripts/screenshot_diff.py scripts/ui_guard.py scripts/localization_context.py \
         references/validation-context.md references/project-ui-conventions.md \
         references/layout-adaptivity-contract.md references/colors-contract.md \
-        references/strings-workflow.md references/figma-mcp-acquisition.md; do
+        references/strings-workflow.md references/figma-mcp-acquisition.md \
+        references/xcode-capabilities.md; do
         [ -f "$SRC_DIR/$SHARED_NAME/$resource" ] || die "required shared resource missing: $SHARED_NAME/$resource"
         if [ "$FORCE" -eq 0 ] && { [ -e "$TARGET/$SHARED_NAME" ] || [ -L "$TARGET/$SHARED_NAME" ]; }; then
           [ -f "$TARGET/$SHARED_NAME/$resource" ] || die "installed shared resources are incomplete; re-run with --force: $TARGET/$SHARED_NAME/$resource"

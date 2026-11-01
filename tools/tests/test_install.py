@@ -132,6 +132,24 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(len(backups), 1)
         self.assertTrue((backups[0] / "sentinel").is_file())
 
+    def test_pre_xcode_shared_copy_requires_upgrade_before_adding_visual_skill(self):
+        self.assertEqual(self.run_install("--copy", "--skill", "figma-design-compare").returncode, 0)
+        reference = self.target / SHARED / "references/xcode-capabilities.md"
+        reference.unlink()
+        old_skill = (self.target / "figma-design-compare" / "SKILL.md").read_bytes()
+
+        result = self.run_install("--copy", "--skill", "swiftui-adaptivity-check")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--force", result.stderr)
+        self.assertFalse((self.target / "swiftui-adaptivity-check").exists())
+        self.assertEqual((self.target / "figma-design-compare" / "SKILL.md").read_bytes(), old_skill)
+
+        result = self.run_install("--copy", "--force", "--skill", "swiftui-adaptivity-check")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(reference.is_file())
+        self.assertTrue((self.target / "swiftui-adaptivity-check" / "SKILL.md").is_file())
+        self.assertEqual((self.target / "figma-design-compare" / "SKILL.md").read_bytes(), old_skill)
+
     def test_copy_converts_owned_shared_symlinks_for_mixed_mode_installations(self):
         for force in ((), ("--force",)):
             with self.subTest(force=force):

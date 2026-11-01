@@ -12,6 +12,12 @@ Import production artwork from an exact Figma node into an existing Xcode asset 
 1. Load the Figma workflow skill your agent's catalog actually registers before calling Figma tools, and follow its required context-first workflow. Take the name from the live catalog, not from memory; inside `figma-full-cycle`, reuse the `design-to-code-workflow` binding already recorded in the capability ledger. Tool names below (`get_design_context`, `get_screenshot`, `download_assets`) are the Figma MCP defaults — use the actual registered names when the server prefixes or renames them.
 2. Inspect the repository before downloading anything:
    - Locate the relevant `.xcodeproj` or `.xcworkspace`, target, platform, and existing `Assets.xcassets` catalogs.
+   - Before changing project configuration, inspect its internal format: property-list `.pbxproj`
+     or JSON `.xcproj` (supported by Xcode 27+, default for new projects in 27.2). The outer bundle
+     remains `.xcodeproj`. Verify the selected editor supports that format; do not run a legacy
+     parser over JSON, create a second configuration, or migrate formats just to import an asset.
+     Editing an already assigned catalog may need no project-file change. See
+     [Apple's format guide](https://developer.apple.com/documentation/xcode/updating-your-xcode-project-configuration-file-format).
    - Follow the project's existing asset naming, rendering-mode, namespace, and code-access conventions.
    - Search all catalogs assigned to the target for the intended qualified asset name. Treat namespace-providing groups as part of the runtime name.
 3. Fetch the exact Figma node with `get_design_context`. If truncated, fetch metadata and then the smallest exact node. Fetch `get_screenshot` before downloading assets.

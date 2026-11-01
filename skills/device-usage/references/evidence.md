@@ -19,6 +19,13 @@ The command was verified on a physical iPhone running iOS 27.0.1: a 1170×2532 P
 
 Hub's Screenshot button also captures the device's full resolution. The save path may depend on Hub preferences, the previous Simulator, and macOS; do not assume Desktop. An explicit `--destination` removes this ambiguity. [Apple capture](https://developer.apple.com/documentation/xcode/capturing-screenshots-and-videos-from-devices), [Xcode 27 notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes).
 
+Xcode 27.2 adds screenshot context-menu/save-location controls and a hide-bezels option; verify
+the actual output path and capture source rather than inferring them from window appearance.
+For multiple displays, record the active display with its dimensions. Apple notes that iPhone Duo
+captures may be black for minutes after boot: wait for observed readiness and recapture within the
+task's time budget, or mark capture blocked. A black file never closes a visual row.
+See [27.2 notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_2-release-notes).
+
 The presence of `device capture screen-record --help` does not confirm video recording on a physical iPhone. Check the target's capabilities/limitations; when supported, use a finite `--duration`, verify file decoding, and confirm the recorder stops. Missing support is a channel limitation, not a reason to restart the device.
 
 ## Capture

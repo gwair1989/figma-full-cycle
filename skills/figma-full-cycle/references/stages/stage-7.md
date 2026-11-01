@@ -17,6 +17,14 @@ Plus:
 - Business-rule tests and async-work / cancellation tests where applicable, using the resolved architecture's testing approach.
 - API = TBD → stub with a log entry.
 
+Use the separately discovered `simulator-ui` route for runtime checks; preview snapshots do not
+prove navigation or input. Record actual app/build, destination, actions and observed results.
+For relevant regressions or project requirements, read
+[Diagnostics and targeted tests](../../../_figma-full-cycle-shared/references/xcode-capabilities.md#diagnostics-and-targeted-tests):
+launch configuration tests, Swift task inspection and bounded SwiftUI profiling are conditional.
+VoiceOver automation requires the active Accessibility contract. No available diagnostic tool
+creates an additional feature requirement.
+
 ## Fallback
 
 No matching architecture skill → implement directly under the documented or user-confirmed architecture contract. An absent or conflicting contract requires a user answer; source-code precedent alone does not resolve it.

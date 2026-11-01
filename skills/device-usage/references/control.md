@@ -51,7 +51,7 @@ For each required gesture, maintain three independent columns. Record versions a
 | Key and scroll combination | For Mirroring, Apple describes holding Shift while scrolling | Only if the API expresses a held key/modifier throughout the scroll | Sequential press/release followed by scroll does not verify the combination |
 | Touch and hold / double-tap | Click-and-hold / double-click | In compatible Mac CUA: `click([x,y], {durationMs: ...})` / `{clickCount: 2}` | Check the menu/state; click duration does not add duration/path to drag |
 
-In Xcode 27, Apple describes a hybrid model: a click produces `UITouch.TouchType.direct`, the wheel produces `UIEvent.EventType.scroll`, and trackpad pinch/rotate produces `UIEvent.EventType.transform`. A working drag and failing wheel can therefore be expected to differ. For pointer scenarios, check whether **Device → Simulate Trackpad or Mouse** is available for the selected target; do not compensate for its absence with an invented command. Xcode 27 notes state that Hub does not support two-finger touch. These Apple capabilities do not automatically expand the CUA contract.
+In Xcode 27, Apple describes a hybrid model: a click produces `UITouch.TouchType.direct`, the wheel produces `UIEvent.EventType.scroll`, and trackpad pinch/rotate produces `UIEvent.EventType.transform`. A working drag and failing wheel can therefore be expected to differ. For pointer scenarios, check whether **Device → Simulate Trackpad or Mouse** is available for the selected target; do not compensate for its absence with an invented command. Xcode 27's two-finger-touch limitation has a version-specific exception in 27.2 for supported touch input through Sidecar or a MacBook with Touch; see [capability differences](device-hub.md#xcode-272-capability-differences). This does not add multi-contact gestures to an ordinary CUA API.
 
 A `pressKey` duration, two parallel commands, or an unknown key alias do not by themselves prove overlapping events. Do not guess undocumented aliases or replace CUA with hidden event injection. Apple sources describe Hub's hybrid input model; actual UIEvent/UITouch events inside a third-party app are unknown without instrumentation. See [Xcode 27 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes) and [TN3210](https://developer.apple.com/documentation/technotes/tn3210-optimizing-your-app-for-iphone-mirroring).
 
@@ -91,6 +91,10 @@ If contact swipe works but indirect scrolling fails in the same control, and app
 First open the field, confirm focus/readiness through observation, then type. A batch of “navigate → typeText” may outrun the UI. An absent software keyboard does not imply absent focus.
 
 If typeText produces no visible text, test an ordinary key once through pressKey in a safe empty draft. In Hub, separately check **Capture Keyboard** using current AX; this toggle is not a universal fix. Delete the diagnostic character and cancel the draft; restore any temporary Capture Keyboard change to its initial state.
+
+On 27.2, **Secure Keyboard Entry** and **Capture Keyboard** cannot be active together. Inspect
+their current state before attributing a routing failure to the app; use a compatible input path
+and preserve the user's protection settings.
 
 After switching full ↔ compact, reconfirm Capture Keyboard: changing windows may reset it to off. A previous on state and a banner in another window do not confirm current routing. If compact AX does not expose the toggle, check it in the full window and verify key delivery in the window used for the test.
 

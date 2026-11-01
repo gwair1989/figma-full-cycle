@@ -164,6 +164,10 @@ Compensation is a symptom. Fix the cause first — where the geometry comes from
   devices **with and without a home indicator** (different bottom safe area). Every required
   target needs a native capture; a Preview alone does not satisfy device screenshot coverage.
 - A screen with geometry needs at least two `#Preview`s: the smallest and the largest supported device. The default preview is the reference device and proves nothing.
+- Where supported, `#Preview(arguments:)` groups fixture states; retain both required device
+  previews. Follow [Preview evidence](xcode-capabilities.md#preview-evidence) for destination and
+  override provenance. Group count, arbitrary Canvas sizes and alternative-display renders do
+  not substitute for the required native-device matrix.
 - Evidence is a screenshot per required device with explicit checks: the layout fits the screen, there is no unintended letterboxing, no clipped content, the background reaches the edges.
 - The UI Plan, or standalone report, records relational edge invariants. Intended equal left/right/bottom insets are verified on the smallest and largest device within 1pt or equivalent screenshot-pixel tolerance, and on the non-reference size during design comparison; “nothing clips” does not prove centring.
 - When a real mock and `sips` exist, [`../scripts/screenshot_diff.py`](../scripts/screenshot_diff.py) answers three checks mechanically — letterboxing, pillarboxing, background to the edges. Without either, inspect every native capture against screen bounds and project invariants; no fabricated mock or mechanical clean marker. The reference/no-reference execution paths belong to `swiftui-adaptivity-check`.

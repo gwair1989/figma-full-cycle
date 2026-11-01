@@ -87,6 +87,26 @@ Once the inventory is approved, make the Strings changes in one logical batch �
 
 Pass only the Strings contract and its feature copy inventory rows into a worker or subagent context. Never pass the catalog; a worker does not choose new keys or tables on its own.
 
+### Optional Xcode String Catalog tools
+
+Xcode 27 adds tools for reading, preparing and translating String Catalogs. Discover the actual
+`localization-edit` capability and inspect its schema only when this work is in scope; ordinary
+inventory/comparison continues through the pinned read-only helper. Tool availability does not
+authorize translations or replace the project-defined editor/extraction mechanism.
+
+- Treat preparation as a mutation: it can add project languages, create catalogs and remove stale
+  extracted keys. Do not use it as a discovery probe or a prerequisite for preview capture.
+- For authorized edits, restrict paths/keys/locales to the feature copy inventory and resolved
+  ownership policy. If the tool cannot constrain its effects, use the existing scoped workflow.
+  Translation drafts need the project's review process before being marked verified.
+- Keep read responses bounded to selected keys/locales; a tool that only returns entire catalogs
+  is not a replacement for compact inspection. Preserve placeholder/plural structure, translator
+  comments and existing “Don't Translate” intent. Do not mass-add “do not translate” comments.
+- After a tool writes, use the same expected-entry `diff --strict`, `validate` and project build
+  gate below. Unexpected deletions, languages or catalogs are findings, never silently allowlisted.
+
+See [Xcode 27 localization changes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes).
+
 ## 6. A key-level gate instead of a full diff
 
 After the batched change, check only the localization files touched since the stage's base SHA, and only the expected feature keys:

@@ -38,6 +38,11 @@ Unknown support boundaries are a coverage question; one reference device cannot 
    otherwise report missing required Previews as a finding. Supplied captures cover only their
    documented rows. A minimal available device supplies partial evidence and never closes
    unavailable required configurations.
+   Use shared [Preview evidence](../_figma-full-cycle-shared/references/xcode-capabilities.md#preview-evidence)
+   for grouped fixtures, destination selection and supported overrides. Resizable Canvas and
+   alternative-display previews can explore supported configurations, but do not replace LAY-11's
+   native captures or prove runtime display transitions. Unsupported required overrides need a
+   different capture route or an open row, not a default-device substitute.
 3. Choose evidence **per row**:
    - **Actual design/mock available:** use recorded provenance/pin and run the shared helper when
      `sips` is available. Only rows with real references enter the batch plan:
