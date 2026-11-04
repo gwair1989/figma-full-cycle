@@ -25,8 +25,9 @@ Use the authenticated read capability available. Standalone use needs no separat
 `FIGMA_ACCESS_TOKEN` when authenticated MCP reads supply required evidence; pipeline-specific
 credential checks belong to the caller. Missing design access blocks comparison.
 
-Read LAY-07 and comparison rules in the shared
-[Layout contract](../_figma-full-cycle-shared/references/layout-adaptivity-contract.md), plus
+Load the bundled [SwiftUI Adaptive Layout skill](../swiftui-adaptive-layout/SKILL.md) by its
+exact registered name in review mode. Apply LAY-07 and comparison rules from its canonical
+[layout rules](../swiftui-adaptive-layout/references/layout-rules.md), plus
 COL-06/07 in the [Colors contract](../_figma-full-cycle-shared/references/colors-contract.md).
 
 ## Workflow

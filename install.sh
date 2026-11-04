@@ -11,7 +11,8 @@
 #   ./install.sh --uninstall              remove entries this script installed
 #
 # Symlinks are the default: `git pull` then updates the installed skills in place.
-# Selecting figma-full-cycle also installs its four required companions.
+# Selecting figma-full-cycle also installs its five required companions.
+# Specs and visual workflows also install the standalone layout skill.
 # Visual workflows include one _figma-full-cycle-shared resource directory (not a skill).
 # Uninstall removes only selected entries, never shared dependencies implicitly.
 
@@ -78,7 +79,7 @@ if [ ${#SELECTED_SKILLS[@]} -gt 0 ]; then
   if [ "$UNINSTALL" -eq 0 ]; then
     case " ${SKILLS[*]} " in
       *" figma-full-cycle "*)
-        for name in figma-feature-spec import-figma-assets figma-design-compare swiftui-adaptivity-check; do
+        for name in figma-feature-spec import-figma-assets figma-design-compare swiftui-adaptivity-check swiftui-adaptive-layout; do
           [ -f "$SRC_DIR/$name/SKILL.md" ] || die "required companion missing: $name"
           case " ${SKILLS[*]} " in *" $name "*) continue ;; esac
           SKILLS+=("$name")
@@ -86,6 +87,29 @@ if [ ${#SELECTED_SKILLS[@]} -gt 0 ]; then
         ;;
     esac
   fi
+fi
+
+# Layout consumers share a skill, not a second copy of its rules.
+if [ "$UNINSTALL" -eq 0 ]; then
+  case " ${SKILLS[*]} " in
+    *" figma-full-cycle "*|*" figma-feature-spec "*|*" figma-design-compare "*|*" swiftui-adaptivity-check "*)
+      [ -f "$SRC_DIR/swiftui-adaptive-layout/SKILL.md" ] || die "required companion missing: swiftui-adaptive-layout"
+      case " ${SKILLS[*]} " in
+        *" swiftui-adaptive-layout "*) ;;
+        *) SKILLS+=("swiftui-adaptive-layout") ;;
+      esac
+      ;;
+  esac
+  case " ${SKILLS[*]} " in
+    *" swiftui-adaptive-layout "*)
+      for resource in SKILL.md references/layout-rules.md agents/openai.yaml; do
+        [ -f "$SRC_DIR/swiftui-adaptive-layout/$resource" ] || die "required layout resource missing: swiftui-adaptive-layout/$resource"
+        if [ "$FORCE" -eq 0 ] && { [ -e "$TARGET/swiftui-adaptive-layout" ] || [ -L "$TARGET/swiftui-adaptive-layout" ]; }; then
+          [ -f "$TARGET/swiftui-adaptive-layout/$resource" ] || die "installed layout skill is incomplete; re-run with --force: $TARGET/swiftui-adaptive-layout/$resource"
+        fi
+      done
+      ;;
+  esac
 fi
 
 # Validate resource dependencies before installing any selected entry.

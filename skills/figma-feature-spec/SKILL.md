@@ -44,7 +44,11 @@ Record the selected architecture and its source (`path#section` or user decision
 2. **`get_metadata`** on the parent frame → inventory of child frames: `node-id`, name, `w×h`. This
    is the map of screens and states.
 3. **Group into unique screens.** Several frames are often states of one screen (deduplicate by name
-   or visual: empty/typing/filled/selected). Take one `get_screenshot` per unique screen; call
+   or visual: empty/typing/filled/selected). For a page view / page indicator across frames of one
+   flow, read [Single-flow pagers](../swiftui-adaptive-layout/references/layout-rules.md#single-flow-pagers)
+   from the bundled `swiftui-adaptive-layout` skill. Record one pager's ordered page states,
+   shared/changing regions, selected-page owner, inputs, animation and their provenance in the spec.
+   Take one `get_screenshot` per unique screen and each visually distinct pager state; call
    `get_design_context` only where copy, colors, dimensions or structure are actually needed.
 4. **Fill the template block per screen:**
    - Description derived from the visual (what the screen is, key elements).
@@ -55,6 +59,8 @@ Record the selected architecture and its source (`path#section` or user decision
    - `View: _TBD_ (suggested <Name>View)`.
    - Implementation task checklist (what to build, which states, which assets).
 5. **Navigation map (mermaid)** — from frame order, names and CTA buttons. Mark guessed edges with `?`.
+   Keep page changes inside their pager; distinguish recorded pager defaults from prototype/user
+   requirements and from unresolved navigation beyond the flow.
 6. **Copy typos** — find them (e.g. "Add animail", "Galery"), mark `⚠️ typo`, and note "the code uses
    the corrected string through the centralized copy mechanism".
 7. **Open questions / assumptions** — collect everything the design cannot answer: required fields,
@@ -78,7 +84,8 @@ At stage 1 assets are **inventoried only** (node-id + classification). Downloadi
 ## Guardrails
 
 - **Never invent product decisions.** Anything the design does not state goes to "Open questions" as
-  a `TBD`, not into the spec as a fact.
+  a `TBD`, not into the spec as a fact. The referenced single-flow pager defaults are permitted UI
+  decisions; label them as defaults rather than behavior observed in static Figma frames.
 - **Spec only:** no code, no asset import, no project edits beyond the single md file.
 - **Output language follows the user's language** — the language of the request, unless the user asks
   for another. Structural markers stay as the template defines them so downstream stages can parse

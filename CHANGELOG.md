@@ -8,6 +8,16 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Standalone `swiftui-adaptive-layout` with the canonical LAY-01…LAY-13 and pager rules. Its folder
+  works alone without Figma, a manifest or shared helpers; the full cycle, spec and visual checks
+  consume the same rules. The shared layout reference now holds pipeline integration only.
+  Installation resolves the new companion, isolated-copy tests cover portability, and pipeline
+  schema 17 records its `adaptive-layout` binding.
+- Single-flow pager rules: page-indicator frames become one pager with shared stationary elements,
+  animated page content and one selection value. Try standard platform paging first; enable
+  design-compatible inputs without a separate request and ask with a concrete animation proposal
+  when the hierarchy requires a custom transition. Specs/UI Plans record the defaults explicitly,
+  and stage 3 verifies working paging even in `ui-first`.
 - Full README translations in Simplified Chinese, Hindi, Spanish, French, Arabic, German and Korean,
   with language navigation across all nine README versions. The English README is the translation
   source; skill instructions and machine-read identifiers remain English.

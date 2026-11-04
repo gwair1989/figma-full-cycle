@@ -1,7 +1,7 @@
 {
   "name": "figma-full-cycle",
   "version": "1.1.0",
-  "description": "Six separately invocable skills for Figma implementation, specifications, Xcode assets, design comparison, SwiftUI adaptivity and physical iPhone testing.",
+  "description": "Seven separately invocable skills for Figma implementation, specifications, Xcode assets, adaptive SwiftUI layout, design comparison, adaptivity checks and physical iPhone testing.",
   "author": { "name": "gwair1989", "url": "https://github.com/gwair1989" },
   "homepage": "https://github.com/gwair1989/figma-full-cycle",
   "repository": "https://github.com/gwair1989/figma-full-cycle",
@@ -10,13 +10,14 @@
   "interface": {
     "displayName": "Figma Full Cycle",
     "shortDescription": "Figma workflows and Device Hub testing",
-    "longDescription": "Use the complete Figma pipeline or invoke specifications, asset import, design comparison, SwiftUI adaptivity and physical iPhone testing separately. Adaptivity works without Figma. Device Hub uses the host's available desktop Computer Use tools.",
+    "longDescription": "Use the complete Figma pipeline or invoke specifications, asset import, adaptive SwiftUI layout, design comparison, adaptivity checks and physical iPhone testing separately. The layout skill works alone without Figma or pipeline resources. Device Hub uses the host's available desktop Computer Use tools.",
     "developerName": "gwair1989",
     "category": "Developer Tools",
     "defaultPrompt": [
       "Implement this Figma flow using the project's documented architecture.",
       "Write a specification for this Figma parent frame.",
       "Import these Figma assets into the Xcode project.",
+      "Implement this adaptive SwiftUI layout with flexible containers and a shared pager where appropriate.",
       "Compare these implemented screens with their Figma design.",
       "Check SwiftUI adaptivity across supported devices without requiring Figma.",
       "Test the installed app on the connected iPhone through Device Hub."

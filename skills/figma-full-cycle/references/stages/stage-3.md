@@ -1,6 +1,10 @@
 # Stage 3 — UI implementation + architecture skeleton
 
-**Read before starting** (skip what the session already holds): [`../layout-adaptivity-contract.md`](../../../_figma-full-cycle-shared/references/layout-adaptivity-contract.md) and [`../colors-contract.md`](../../../_figma-full-cycle-shared/references/colors-contract.md) in full — this is the stage that enforces LAY-01…LAY-13 and COL-01…COL-09.
+**Read before starting** (skip what the session already holds): load the bundled
+[`swiftui-adaptive-layout`](../../../swiftui-adaptive-layout/SKILL.md) through its exact registered
+name and read its rules in full. Read the [pipeline layout integration](../../../_figma-full-cycle-shared/references/layout-adaptivity-contract.md)
+and [Colors contract](../../../_figma-full-cycle-shared/references/colors-contract.md).
+This stage enforces LAY-01…LAY-13, the pager contract and COL-01…COL-09.
 
 ## Role binding
 
@@ -18,6 +22,9 @@ Per area:
 - **Accessibility** — only on an explicit requirement.
 - **Colors** — the resolved Colors contract and rules COL-01…COL-09: the view references a semantic token, never a palette entry or an inline literal in any form, and a value with no token is a question, not an improvisation.
 - **Layout** — the resolved Layout contract and rules LAY-01…LAY-13: native flexible layout, no fixed reference canvas/global scale, no static offset layout, no screen-sized rounded mask, and no overflow artwork sizing the root stack, however the design-to-code output arrives.
+- **Paging** — follow the [single-flow pager contract](../../../_figma-full-cycle-shared/references/layout-adaptivity-contract.md#single-flow-pagers).
+  Implement its UI inputs and animated page changes here, including in `ui-first`; only business
+  effects and routes outside the pager wait for stage 7.
 
 For supported toolchains, use [Preview evidence](../../../_figma-full-cycle-shared/references/xcode-capabilities.md#preview-evidence)
 to group deterministic fixture states and verify selected render destinations. Preview providers
@@ -40,6 +47,9 @@ path; successful preview rendering does not replace the build gate.
 - Expected Strings keys verified.
 - Build succeeds.
 - Every screen and state is `done`.
+- For each pager, source inspection and a runtime walkthrough confirm the recorded page states,
+  inputs and animation, synchronized indicator and stationary shared elements. Record actions and
+  observed results; a still screenshot or clean UI guard run does not prove paging behavior.
 - No resolved UI convention bypassed.
 - LAY-01…LAY-13 and COL-01…COL-05 detections run over the feature's changed files — or the project's own color guard with its documented invocation — and come back clean or waived in the manifest:
 

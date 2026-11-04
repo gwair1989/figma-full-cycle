@@ -20,8 +20,9 @@ it defines modes, audit, discovery, physical checks, fix scope and reports. `<sh
 sibling `_figma-full-cycle-shared`. Standalone use needs no manifest, UI Plan, Figma URL,
 Figma credential or mock screenshot.
 
-Read LAY-11/12/13 in the shared
-[Layout contract](../_figma-full-cycle-shared/references/layout-adaptivity-contract.md). LAY-11 owns
+Load the bundled [SwiftUI Adaptive Layout skill](../swiftui-adaptive-layout/SKILL.md) by its
+exact registered name in review mode. Apply LAY-11/12/13 from its canonical
+[layout rules](../swiftui-adaptive-layout/references/layout-rules.md). LAY-11 owns
 device bounds, Preview/evidence requirements, edge-invariant tolerance and minimum manual coverage.
 Reuse supplied constraints or derive them from project docs, the brief and relevant views.
 Unknown support boundaries are a coverage question; one reference device cannot represent the app.

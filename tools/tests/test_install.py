@@ -9,9 +9,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = {"figma-full-cycle", "figma-feature-spec", "import-figma-assets", "device-usage",
-          "figma-design-compare", "swiftui-adaptivity-check"}
+          "figma-design-compare", "swiftui-adaptivity-check", "swiftui-adaptive-layout"}
 SHARED = "_figma-full-cycle-shared"
 CONSUMERS = {"figma-full-cycle", "figma-design-compare", "swiftui-adaptivity-check"}
+LAYOUT = "swiftui-adaptive-layout"
+LAYOUT_CONSUMERS = CONSUMERS | {"figma-feature-spec"}
 
 
 class InstallTests(unittest.TestCase):
@@ -30,7 +32,7 @@ class InstallTests(unittest.TestCase):
         return ({entry.name for entry in self.target.iterdir() if (entry / "SKILL.md").is_file()}
                 if self.target.exists() else set())
 
-    def test_default_installs_all_six_entry_points_and_one_shared_resource_directory(self):
+    def test_default_installs_all_seven_entry_points_and_one_shared_resource_directory(self):
         result = self.run_install()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.installed(), SKILLS)
@@ -38,12 +40,14 @@ class InstallTests(unittest.TestCase):
         for name in SKILLS:
             self.assertEqual((self.target / name).resolve(), ROOT / "skills" / name)
 
-    def test_each_companion_can_be_installed_alone(self):
+    def test_each_companion_installs_only_its_required_dependencies(self):
         for name in sorted(SKILLS - {"figma-full-cycle"}):
             with self.subTest(name=name):
+                self.target = Path(self.temp.name) / name / "skills with spaces"
                 result = self.run_install("--skill", name)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(self.installed(), {name})
+                expected = {name, LAYOUT} if name in LAYOUT_CONSUMERS else {name}
+                self.assertEqual(self.installed(), expected)
                 if name in CONSUMERS:
                     self.assertTrue((self.target / SHARED / "scripts/screenshot_diff.py").is_file())
                 self.assertEqual(self.run_install("--uninstall", "--skill", name).returncode, 0)
@@ -58,7 +62,7 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         result = self.run_install("--uninstall", "--skill=device-usage")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.installed(), {"figma-feature-spec"})
+        self.assertEqual(self.installed(), {"figma-feature-spec", LAYOUT})
 
     def test_full_cycle_uninstall_does_not_remove_its_shared_companions(self):
         self.assertEqual(self.run_install().returncode, 0)
@@ -71,7 +75,7 @@ class InstallTests(unittest.TestCase):
         result = self.run_install("--skill", "figma-design-compare", "--skill", "swiftui-adaptivity-check")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.run_install("--uninstall", "--skill", "figma-design-compare").returncode, 0)
-        self.assertEqual(self.installed(), {"swiftui-adaptivity-check"})
+        self.assertEqual(self.installed(), {"swiftui-adaptivity-check", LAYOUT})
         self.assertTrue((self.target / SHARED / "scripts/screenshot_diff.py").is_file())
 
     def test_copied_standalone_validators_resolve_links_and_run_shared_cli_without_full_cycle(self):
@@ -83,7 +87,7 @@ class InstallTests(unittest.TestCase):
                     text=True, capture_output=True,
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual({entry.name for entry in target.iterdir()}, {name, SHARED})
+                self.assertEqual({entry.name for entry in target.iterdir()}, {name, SHARED, LAYOUT})
                 self.assertFalse(any(entry.is_symlink() for entry in target.rglob("*")))
                 for doc in target.rglob("*.md"):
                     for link in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", doc.read_text()):
@@ -99,6 +103,47 @@ class InstallTests(unittest.TestCase):
                     )
                     self.assertEqual(command.returncode, 0, command.stderr)
 
+    def test_copied_layout_skill_works_without_checkout_or_plugin_resources(self):
+        source = Path(self.temp.name) / "standalone source"
+        source.mkdir()
+        shutil.copyfile(ROOT / "install.sh", source / "install.sh")
+        shutil.copytree(ROOT / "skills" / LAYOUT, source / "skills" / LAYOUT)
+        result = subprocess.run(
+            ["bash", str(source / "install.sh"), "--copy", "--target", str(self.target),
+             "--skill", LAYOUT], text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        shutil.rmtree(source)
+        self.assertEqual({entry.name for entry in self.target.iterdir()}, {LAYOUT})
+        skill = self.target / LAYOUT
+        self.assertFalse(any(entry.is_symlink() for entry in skill.rglob("*")))
+        self.assertTrue((skill / "agents/openai.yaml").is_file())
+        self.assertTrue((skill / "references/layout-rules.md").is_file())
+        for doc in skill.rglob("*.md"):
+            for link in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", doc.read_text()):
+                if link.startswith(("http:", "https:", "mailto:", "#")) or any(
+                    marker in link for marker in ("{{", "<", "$")):
+                    continue
+                resolved = (doc.parent / link.split("#", 1)[0]).resolve()
+                self.assertTrue(resolved.is_file(), "{}: {}".format(doc, link))
+                resolved.relative_to(skill.resolve())
+
+    def test_missing_layout_rules_fail_before_installing_a_consumer(self):
+        source = Path(self.temp.name) / "incomplete layout source"
+        source.mkdir()
+        shutil.copyfile(ROOT / "install.sh", source / "install.sh")
+        for name in ("figma-feature-spec", LAYOUT):
+            directory = source / "skills" / name
+            directory.mkdir(parents=True)
+            (directory / "SKILL.md").write_text("---\nname: {}\n---\n".format(name))
+        result = subprocess.run(
+            ["bash", str(source / "install.sh"), "--target", str(self.target),
+             "--skill", "figma-feature-spec"], text=True, capture_output=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("layout-rules.md", result.stderr)
+        self.assertFalse(self.target.exists())
+
     def test_missing_shared_resources_fail_before_any_install(self):
         isolated = Path(self.temp.name) / "incomplete source"
         isolated.mkdir()
@@ -106,15 +151,22 @@ class InstallTests(unittest.TestCase):
         source_skill = isolated / "skills" / "figma-full-cycle"
         source_skill.mkdir(parents=True)
         (source_skill / "SKILL.md").write_text("---\nname: figma-full-cycle\n---\n")
-        for name in ("figma-feature-spec", "import-figma-assets", "figma-design-compare", "swiftui-adaptivity-check"):
+        for name in ("figma-feature-spec", "import-figma-assets", "figma-design-compare", "swiftui-adaptivity-check", LAYOUT):
             skill = isolated / "skills" / name
             skill.mkdir()
             (skill / "SKILL.md").write_text("---\nname: {}\n---\n".format(name))
+        rules = isolated / "skills" / LAYOUT / "references" / "layout-rules.md"
+        rules.parent.mkdir()
+        rules.write_text("# Layout rules\n")
+        metadata = isolated / "skills" / LAYOUT / "agents" / "openai.yaml"
+        metadata.parent.mkdir()
+        metadata.write_text("interface:\n  display_name: Layout\n")
         result = subprocess.run(
             ["bash", str(isolated / "install.sh"), "--target", str(self.target), "--skill", "figma-full-cycle"],
             text=True, capture_output=True,
         )
         self.assertNotEqual(result.returncode, 0)
+        self.assertIn("required shared resource missing", result.stderr)
         self.assertFalse(self.target.exists())
 
     def test_incomplete_existing_shared_directory_requires_force_before_install(self):
@@ -129,6 +181,22 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue((existing / "scripts/screenshot_diff.py").is_file())
         backups = list((self.target.parent / ".skill-backups").glob(SHARED + ".bak-*"))
+        self.assertEqual(len(backups), 1)
+        self.assertTrue((backups[0] / "sentinel").is_file())
+
+    def test_incomplete_existing_layout_requires_force_before_installing_a_consumer(self):
+        existing = self.target / LAYOUT
+        existing.mkdir(parents=True)
+        (existing / "sentinel").write_text("preserve this existing directory")
+        result = self.run_install("--copy", "--skill", "figma-feature-spec")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--force", result.stderr)
+        self.assertFalse((self.target / "figma-feature-spec").exists())
+        self.assertTrue((existing / "sentinel").is_file())
+        result = self.run_install("--copy", "--force", "--skill", "figma-feature-spec")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((existing / "references/layout-rules.md").is_file())
+        backups = list((self.target.parent / ".skill-backups").glob(LAYOUT + ".bak-*"))
         self.assertEqual(len(backups), 1)
         self.assertTrue((backups[0] / "sentinel").is_file())
 

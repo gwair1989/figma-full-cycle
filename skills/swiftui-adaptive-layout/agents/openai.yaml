@@ -1,0 +1,4 @@
+interface:
+  display_name: "SwiftUI Adaptive Layout"
+  short_description: "Build and review flexible SwiftUI layouts and pagers"
+  default_prompt: "Use $swiftui-adaptive-layout to implement or review this SwiftUI layout using flexible containers, correct safe areas and a shared pager where appropriate."

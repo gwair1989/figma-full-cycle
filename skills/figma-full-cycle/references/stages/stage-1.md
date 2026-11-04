@@ -11,7 +11,10 @@
 - Separate screenshot / variable defs / Code Connect only for evidence gaps.
 - Reconcile copy from Figma against the resolved Strings contract; build one deduplicated feature copy inventory and run one batched lookup.
 - Fill the compact UI Plan from the spec and the project contract. Describe layout as containers and relations, never as artboard coordinates — absolute positions from design context do not enter the plan as a layout technique.
-- A static mockup is not a source of behavior — question or TBD (in `ui-first`, `deferred-to-spec`).
+- Apply the [single-flow pager contract](../../../_figma-full-cycle-shared/references/layout-adaptivity-contract.md#single-flow-pagers)
+  when the spec identifies paging; map its frames to one screen's page states and record defaults
+  with `source: spec`. Other behavior absent from the requirements/prototype remains a question
+  or TBD (in `ui-first`, `deferred-to-spec`); static mockups are not behavior evidence.
 - Fill the spec's Architecture note from the resolved Project architecture contract, including its source. Missing architecture is a user question before this stage, including in `ui-first`.
 
 ## Fallback

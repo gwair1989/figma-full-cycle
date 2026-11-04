@@ -11,7 +11,7 @@ en huit étapes soumises à validation, avec un commit par étape et un manifest
 
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![Intégration continue](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
-![Compétences : 6](https://img.shields.io/badge/skills-6-blue)
+![Compétences : 7](https://img.shields.io/badge/skills-7-blue)
 ![Dépendances d’exécution : aucune](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![Interface cible : SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
 
@@ -23,21 +23,22 @@ en huit étapes soumises à validation, avec un commit par étape et un manifest
 
 ---
 
-## Un plugin, six points d’entrée
+## Un plugin, sept points d’entrée
 
 Ce dépôt est à la fois une collection de compétences réutilisables et un plugin Codex distribuable.
-Installer le plugin rend les six parcours disponibles ; en invoquer un ne lance pas les autres.
+Installer le plugin rend les sept parcours disponibles ; en invoquer un ne lance pas les autres.
 
 | Compétence | Utilisation indépendante |
 |---|---|
 | `figma-full-cycle` | Implémenter une fonctionnalité Figma complète ; orchestre les compétences de spécification, de ressources graphiques, de comparaison et d’adaptabilité |
 | `figma-feature-spec` | Rédiger la spécification d’une fonctionnalité sans implémenter l’application |
 | `import-figma-assets` | Importer des éléments graphiques dans un catalogue de ressources Xcode |
+| `swiftui-adaptive-layout` | Implémenter et examiner des interfaces SwiftUI adaptatives et des pagers sans Figma |
 | `figma-design-compare` | Comparer des écrans existants à une conception Figma fixée comme référence |
 | `swiftui-adaptivity-check` | Vérifier les configurations prises en charge, avec ou sans Figma |
 | `device-usage` | Tester un iPhone physique via Device Hub, sans Figma ni pipeline |
 
-Il s’agit du dépôt de référence pour les six compétences. Le développement, les tickets et les versions de Device Usage
+Il s’agit du dépôt de référence pour les sept compétences. Le développement, les tickets et les versions de Device Usage
 se trouvent désormais ici ; l’ancien dépôt indépendant a été supprimé. Vous pouvez toujours installer et invoquer
 `device-usage` seule.
 
@@ -97,7 +98,7 @@ Deux propriétés rendent ce parcours viable en pratique :
   `app-architecture`, `visual-comparison`, `code-review`, … Les compétences de fournisseurs renommées, dotées d’un espace de noms,
   préfixées par un plugin ou entièrement nouvelles sont reconnues de la même manière ; chaque rôle sans correspondance utilise un
   parcours de repli documenté. Seuls les éléments fournis ici sont fixés par leur nom : `figma-full-cycle`, `figma-feature-spec`,
-  `import-figma-assets`, `figma-design-compare`, `swiftui-adaptivity-check`, et la compétence facultative `device-usage`. Les identités fournies sont résolues vers leurs véritables
+  `import-figma-assets`, `swiftui-adaptive-layout`, `figma-design-compare`, `swiftui-adaptivity-check`, et la compétence facultative `device-usage`. Les identités fournies sont résolues vers leurs véritables
   noms enregistrés, espaces de noms des plugins compris.
 - **Pour les vérifications sur iPhone physique uniquement :** macOS, un iPhone physique jumelé, Xcode avec Device Hub et un
   outil Computer Use de bureau compatible pour les actions autonomes dans l’interface graphique. Suivez les vérifications de capacités
@@ -137,7 +138,7 @@ cd figma-full-cycle
 ./install.sh
 ```
 
-`install.sh` crée des liens symboliques vers les six compétences dans `~/.claude/skills` — ainsi, `git pull` les met à jour sur place.
+`install.sh` crée des liens symboliques vers les sept compétences dans `~/.claude/skills` — ainsi, `git pull` les met à jour sur place.
 
 ```bash
 ./install.sh --target ~/.codex/skills   # Codex
@@ -149,13 +150,16 @@ cd figma-full-cycle
 ./install.sh --uninstall                # supprimer ce que le script a installé
 ```
 
-`--skill` peut être répété. Sélectionner `figma-full-cycle` installe également ses quatre compétences complémentaires :
-`figma-feature-spec`, `import-figma-assets`, `figma-design-compare`, `swiftui-adaptivity-check`.
-Device Usage reste facultative. Le cycle complet et chacun des deux validateurs visuels installent
-`_figma-full-cycle-shared/` une seule fois, à côté des répertoires des compétences. Ce répertoire contient les contrats de référence
-et les outils auxiliaires en lecture seule, n’a pas de `SKILL.md` et ne constitue pas un autre point d’entrée.
+`--skill` peut être répété. `figma-full-cycle` installe aussi cinq compétences complémentaires :
+`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`,
+`figma-design-compare`, `swiftui-adaptivity-check`.
+Device Usage reste facultative. Le cycle complet et les validateurs visuels installent aussi
+`_figma-full-cycle-shared/` (sans `SKILL.md`). La spécification et les validateurs dépendent de
+`swiftui-adaptive-layout` ; leurs copies nécessitent ce répertoire voisin.
+`swiftui-adaptive-layout` seul tient dans son propre répertoire, sans ressources partagées, Figma ni pipeline.
 
 ```bash
+./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptive-layout
 ./install.sh --target ~/.codex/skills --copy --skill figma-design-compare
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptivity-check
 ```
@@ -234,6 +238,9 @@ skills/
 │   ├── scripts/                     # ui_plan.py, manifest.py et tests
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
+├── swiftui-adaptive-layout/        # portable layout and pager rules
+│   ├── SKILL.md
+│   └── references/layout-rules.md
 ├── figma-feature-spec/              # étape 1, modèle de spécification
 ├── import-figma-assets/             # étape 2, outils auxiliaires imageset
 ├── figma-design-compare/            # étape 5, indépendante ou dans le pipeline

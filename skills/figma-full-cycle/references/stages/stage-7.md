@@ -13,6 +13,8 @@ When physical iPhone routes are requested, run them through `physical-device-con
 Plus:
 
 - Runtime navigation: happy / error / cancel / back.
+- Reuse the pager interactions implemented at stage 3; connect resolved completion, persistence
+  and routes outside the pager here rather than replacing page changes with screen pushes.
 - Loading / empty / error / offline states.
 - Business-rule tests and async-work / cancellation tests where applicable, using the resolved architecture's testing approach.
 - API = TBD → stub with a log entry.

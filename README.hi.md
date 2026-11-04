@@ -12,7 +12,7 @@
 
 [![लाइसेंस: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
-![स्किल: 6](https://img.shields.io/badge/skills-6-blue)
+![स्किल: 7](https://img.shields.io/badge/skills-7-blue)
 ![रनटाइम निर्भरताएँ: कोई नहीं](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![लक्षित UI: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
 
@@ -24,21 +24,22 @@
 
 ---
 
-## एक प्लगइन, छह प्रवेश बिंदु
+## एक प्लगइन, सात प्रवेश बिंदु
 
 यह रिपॉज़िटरी दोबारा इस्तेमाल की जा सकने वाली स्किल का संग्रह भी है और वितरित किया जा सकने वाला Codex प्लगइन भी।
-प्लगइन इंस्टॉल करने पर सभी छह कार्यप्रवाह उपलब्ध हो जाते हैं; एक को चलाने से बाकी शुरू नहीं होते।
+प्लगइन इंस्टॉल करने पर सभी सात कार्यप्रवाह उपलब्ध हो जाते हैं; एक को चलाने से बाकी शुरू नहीं होते।
 
 | स्किल | स्वतंत्र रूप से किस काम के लिए उपयोग करें |
 |---|---|
 | `figma-full-cycle` | पूरे Figma फ़ीचर का कार्यान्वयन; स्पेसिफ़िकेशन, एसेट, तुलना और अनुकूलन जाँच की स्किल का समन्वय करता है |
 | `figma-feature-spec` | ऐप का कार्यान्वयन किए बिना फ़ीचर का स्पेसिफ़िकेशन लिखना |
 | `import-figma-assets` | ग्राफ़िक्स को Xcode एसेट कैटलॉग में इम्पोर्ट करना |
+| `swiftui-adaptive-layout` | Figma के बिना अनुकूलनीय SwiftUI लेआउट और पेजर बनाना और समीक्षा करना |
 | `figma-design-compare` | मौजूदा स्क्रीन की तुलना Figma डिज़ाइन के तय संस्करण से करना |
 | `swiftui-adaptivity-check` | Figma के साथ या उसके बिना समर्थित कॉन्फ़िगरेशन जाँचना |
 | `device-usage` | Figma या पाइपलाइन के बिना Device Hub से वास्तविक iPhone की जाँच करना |
 
-सभी छह स्किल के लिए यही आधिकारिक रिपॉज़िटरी है। Device Usage का विकास, इश्यू और रिलीज़
+सभी सात स्किल के लिए यही आधिकारिक रिपॉज़िटरी है। Device Usage का विकास, इश्यू और रिलीज़
 अब यहीं होते हैं; पुरानी स्वतंत्र रिपॉज़िटरी हटा दी गई है। आप अब भी `device-usage` को
 अलग से इंस्टॉल करके चला सकते हैं।
 
@@ -98,7 +99,7 @@
   `app-architecture`, `visual-comparison`, `code-review`, … जिन स्किल का नाम बदला गया हो, जिनके नाम में
   नेमस्पेस या प्लगइन का प्रीफ़िक्स हो, या जो किसी नए प्रदाता की हों, वे भी इसी तरह मिलती हैं; जिस भूमिका के लिए
   कुछ नहीं मिलता, उसके लिए दस्तावेज़ित वैकल्पिक तरीका अपनाया जाता है। केवल यहाँ शामिल स्किल नाम से तय हैं:
-  `figma-full-cycle`, `figma-feature-spec`, `import-figma-assets`, `figma-design-compare`, `swiftui-adaptivity-check`, और वैकल्पिक `device-usage`। शामिल स्किल की पहचान उनके वास्तविक
+  `figma-full-cycle`, `figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`, `figma-design-compare`, `swiftui-adaptivity-check`, और वैकल्पिक `device-usage`। शामिल स्किल की पहचान उनके वास्तविक
   पंजीकृत नामों से की जाती है, प्लगइन नेमस्पेस सहित।
 - **केवल वास्तविक iPhone की जाँच के लिए:** macOS, एक पेयर किया हुआ वास्तविक iPhone, Device Hub वाला Xcode और
   अपने-आप GUI क्रियाएँ करने के लिए संगत डेस्कटॉप Computer Use टूल। शामिल स्किल की क्षमता जाँचों का पालन करें;
@@ -138,7 +139,7 @@ cd figma-full-cycle
 ./install.sh
 ```
 
-`install.sh` सभी छह स्किल के सिम्लिंक `~/.claude/skills` में बनाता है — इसलिए `git pull` उन्हें वहीं अपडेट कर देता है।
+`install.sh` सभी सात स्किल के सिम्लिंक `~/.claude/skills` में बनाता है — इसलिए `git pull` उन्हें वहीं अपडेट कर देता है।
 
 ```bash
 ./install.sh --target ~/.codex/skills   # Codex
@@ -150,13 +151,16 @@ cd figma-full-cycle
 ./install.sh --uninstall                # इसकी इंस्टॉल की हुई स्किल हटाएँ
 ```
 
-`--skill` का कई बार उपयोग किया जा सकता है। `figma-full-cycle` चुनने पर उसकी चार सहायक स्किल भी इंस्टॉल होती हैं:
-`figma-feature-spec`, `import-figma-assets`, `figma-design-compare`, `swiftui-adaptivity-check`।
-Device Usage वैकल्पिक रहता है। पूरा चक्र और दोनों में से कोई भी विज़ुअल वैलिडेटर, स्किल की डायरेक्टरी
-के साथ `_figma-full-cycle-shared/` को एक बार इंस्टॉल करते हैं। इसमें प्रामाणिक अनुबंध और केवल पढ़ने वाले
-हेल्पर होते हैं; इसमें `SKILL.md` नहीं होता और यह अलग प्रवेश बिंदु नहीं है।
+`--skill` दोहराया जा सकता है। `figma-full-cycle` अपने पाँच सहायक स्किल भी इंस्टॉल करता है:
+`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`,
+`figma-design-compare`, `swiftui-adaptivity-check`.
+`device-usage` वैकल्पिक है। पूरा चक्र और विज़ुअल जाँच स्किल साझा संसाधन
+`_figma-full-cycle-shared/` भी इंस्टॉल करते हैं (`SKILL.md` नहीं)। स्पेसिफ़िकेशन और विज़ुअल
+जाँच स्किल `swiftui-adaptive-layout` पर निर्भर हैं; उनकी कॉपी के साथ यह पड़ोसी फ़ोल्डर भी चाहिए।
+अकेले `swiftui-adaptive-layout` को केवल अपना फ़ोल्डर चाहिए, साझा संसाधन, Figma या पाइपलाइन नहीं।
 
 ```bash
+./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptive-layout
 ./install.sh --target ~/.codex/skills --copy --skill figma-design-compare
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptivity-check
 ```
@@ -235,6 +239,9 @@ skills/
 │   ├── scripts/                     # ui_plan.py, manifest.py और टेस्ट
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
+├── swiftui-adaptive-layout/        # portable layout and pager rules
+│   ├── SKILL.md
+│   └── references/layout-rules.md
 ├── figma-feature-spec/              # चरण 1, स्पेसिफ़िकेशन टेम्पलेट
 ├── import-figma-assets/             # चरण 2, imageset हेल्पर
 ├── figma-design-compare/            # चरण 5, स्वतंत्र या पाइपलाइन में

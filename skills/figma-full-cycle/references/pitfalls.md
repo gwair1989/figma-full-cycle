@@ -26,7 +26,7 @@ The mistakes this pipeline actually makes, grouped by where they happen. `SKILL.
 
 ## Layout and adaptivity
 
-Rules and the detailed failure catalog: [`layout-adaptivity-contract.md`](../../_figma-full-cycle-shared/references/layout-adaptivity-contract.md).
+Rules and the detailed failure catalog: [`swiftui-adaptive-layout/references/layout-rules.md`](../../swiftui-adaptive-layout/references/layout-rules.md).
 
 - Laying a screen out as a fixed reference canvas plus `scaleEffect`: it is an aspect-fit of the artboard, so another aspect ratio gets letterboxing instead of adaptation, and `scaleEffect` over text kills re-layout and Dynamic Type.
 - Turning absolute Figma coordinates into `.position(...)`: valid at exactly one canvas size, and it makes the fixed canvas impossible to remove later.

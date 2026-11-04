@@ -45,7 +45,7 @@ The Python validator suites run locally. CI covers skill structure and relative 
 packaging, isolated installer behavior and the device evidence helper. `check.sh` runs all of them;
 Node.js 22+ is required for the helper tests, with no npm dependencies.
 
-This repository is the canonical development and release location for all six skills, including
+This repository is the canonical development and release location for all seven skills, including
 `device-usage`. Submit fixes, issues and pull requests here; the original `gwair1989/device-usage`
 repository was removed after consolidation. There is no separate upstream to synchronize with.
 
@@ -57,7 +57,9 @@ updating the skill's source, references and tests together without links to a si
 New validator rule → new test. Diagnostics must stay compact and actionable: the model reads them,
 so say what is wrong, where, and what to do next.
 
-Shared visual/UI contracts and helpers live only in `skills/_figma-full-cycle-shared/`.
+Layout rules live only in `skills/swiftui-adaptive-layout/references/layout-rules.md`; that skill
+must remain usable when copied alone. Its pipeline adapter stays in the shared resources.
+Other shared visual/UI contracts and helpers live only in `skills/_figma-full-cycle-shared/`.
 Stage 5/6 references hand off to the standalone companion skills; do not copy their workflow rules
 into adapters or templates. Keep standalone installs usable without the full-cycle skill or its
 manifest. Resource-only directories are not skill entry points; the linter checks their links.

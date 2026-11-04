@@ -12,7 +12,7 @@
 
 [![라이선스: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
-![스킬: 6](https://img.shields.io/badge/skills-6-blue)
+![스킬: 7](https://img.shields.io/badge/skills-7-blue)
 ![런타임 의존성: 없음](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![대상 UI: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
 
@@ -24,21 +24,22 @@
 
 ---
 
-## 플러그인 하나, 여섯 가지 진입점
+## 플러그인 하나, 일곱 가지 진입점
 
 이 저장소는 재사용 가능한 스킬 모음이자 배포 가능한 Codex 플러그인입니다.
-플러그인을 설치하면 여섯 워크플로를 모두 사용할 수 있으며, 하나를 호출해도 다른 워크플로가 시작되지는 않습니다.
+플러그인을 설치하면 일곱 워크플로를 모두 사용할 수 있으며, 하나를 호출해도 다른 워크플로가 시작되지는 않습니다.
 
 | 스킬 | 독립적으로 사용할 수 있는 작업 |
 |---|---|
 | `figma-full-cycle` | Figma 기능 전체 구현. 명세, 에셋, 비교, 적응성 스킬을 조율합니다 |
 | `figma-feature-spec` | 앱을 구현하지 않고 기능 명세 작성 |
 | `import-figma-assets` | 그래픽 리소스를 Xcode 에셋 카탈로그로 가져오기 |
+| `swiftui-adaptive-layout` | Figma 없이 적응형 SwiftUI 레이아웃과 페이저 구현 및 검토 |
 | `figma-design-compare` | 기존 화면을 고정된 Figma 디자인과 비교 |
 | `swiftui-adaptivity-check` | Figma 사용 여부와 관계없이 지원 구성 확인 |
 | `device-usage` | Figma나 파이프라인 없이 Device Hub를 통해 실제 iPhone 테스트 |
 
-이곳은 여섯 스킬 모두의 공식 기준 저장소입니다. Device Usage의 개발, 이슈, 릴리스도 이제
+이곳은 일곱 스킬 모두의 공식 기준 저장소입니다. Device Usage의 개발, 이슈, 릴리스도 이제
 이곳에서 관리하며, 기존 독립 저장소는 삭제되었습니다. `device-usage`는 계속 단독으로
 설치하고 호출할 수 있습니다.
 
@@ -99,7 +100,7 @@
   네임스페이스 또는 플러그인 접두사가 붙었거나, 공급업체가 새로 출시한 스킬도 같은 방식으로
   발견합니다. 일치하는 항목을 찾지 못한 역할은 문서화된 대체 경로를 사용합니다.
   이름이 고정된 것은 이 저장소에 포함된 `figma-full-cycle`, `figma-feature-spec`,
-  `import-figma-assets`, `figma-design-compare`, `swiftui-adaptivity-check`와 선택 사항인
+  `import-figma-assets`, `swiftui-adaptive-layout`, `figma-design-compare`, `swiftui-adaptivity-check`와 선택 사항인
   `device-usage`뿐입니다. 포함된 스킬의 식별자는 플러그인 네임스페이스를 포함한 실제 등록
   이름으로 해석됩니다.
 - **실제 iPhone 검사에만 필요한 항목:** macOS, 페어링된 실제 iPhone, Device Hub가 포함된 Xcode,
@@ -139,7 +140,7 @@ cd figma-full-cycle
 ./install.sh
 ```
 
-`install.sh`는 여섯 스킬 모두를 `~/.claude/skills`에 심볼릭 링크로 연결하므로,
+`install.sh`는 일곱 스킬 모두를 `~/.claude/skills`에 심볼릭 링크로 연결하므로,
 `git pull`을 실행하면 설치된 스킬도 바로 업데이트됩니다.
 
 ```bash
@@ -152,13 +153,16 @@ cd figma-full-cycle
 ./install.sh --uninstall                # 이 스크립트가 설치한 항목 제거
 ```
 
-`--skill`은 반복해서 지정할 수 있습니다. `figma-full-cycle`을 선택하면 네 가지 보조 스킬도 함께 설치합니다.
-`figma-feature-spec`, `import-figma-assets`, `figma-design-compare`, `swiftui-adaptivity-check`입니다.
-Device Usage는 계속 선택 사항입니다. 전체 사이클 스킬과 두 시각적 검증기 중 어느 것이든 설치하면
-스킬 디렉터리 옆에 `_figma-full-cycle-shared/`를 한 번 설치합니다. 이 디렉터리에는 기준 계약과
-읽기 전용 도우미가 들어 있습니다. `SKILL.md`가 없으며, 별도의 진입점도 아닙니다.
+`--skill`은 반복할 수 있습니다. `figma-full-cycle`은 다음 다섯 보조 스킬도 설치합니다:
+`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`,
+`figma-design-compare`, `swiftui-adaptivity-check`.
+`device-usage`는 선택 사항입니다. 전체 사이클과 시각적 검사 스킬은 공유 리소스
+`_figma-full-cycle-shared/`도 설치합니다(`SKILL.md` 없음). 명세와 시각적 검사 스킬은
+`swiftui-adaptive-layout`에 의존하므로 복사본에도 이웃 폴더가 필요합니다.
+`swiftui-adaptive-layout` 자체는 자기 폴더만 필요하며 공유 리소스, Figma 또는 파이프라인이 필요하지 않습니다.
 
 ```bash
+./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptive-layout
 ./install.sh --target ~/.codex/skills --copy --skill figma-design-compare
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptivity-check
 ```
@@ -238,6 +242,9 @@ skills/
 │   ├── scripts/                     # ui_plan.py, manifest.py 및 테스트
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
+├── swiftui-adaptive-layout/        # portable layout and pager rules
+│   ├── SKILL.md
+│   └── references/layout-rules.md
 ├── figma-feature-spec/              # 단계 1, 명세 템플릿
 ├── import-figma-assets/             # 단계 2, imageset 도우미
 ├── figma-design-compare/            # 단계 5, 독립형 또는 파이프라인

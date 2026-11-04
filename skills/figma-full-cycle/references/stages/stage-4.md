@@ -2,7 +2,9 @@
 
 **Conditional stage.** It runs only on findings: complexity, view size, lint. No findings → no stage.
 
-**Read before starting:** nothing new. The Layout and Colors contracts from stage 3 still apply to whatever the refactor rewrites.
+**Read before starting:** retain the bundled
+[`swiftui-adaptive-layout`](../../../swiftui-adaptive-layout/SKILL.md) and Colors contract from
+stage 3; load them if absent after resume. They apply to whatever the refactor rewrites.
 
 ## Role binding
 

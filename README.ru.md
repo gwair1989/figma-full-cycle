@@ -12,7 +12,7 @@ Claude Code и Codex. Даёшь ссылку на родительский фр
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
-![Skills: 6](https://img.shields.io/badge/skills-6-blue)
+![Skills: 7](https://img.shields.io/badge/skills-7-blue)
 ![Runtime deps: none](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![Target UI: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
 
@@ -24,21 +24,22 @@ Claude Code и Codex. Даёшь ссылку на родительский фр
 
 ---
 
-## Один плагин, шесть отдельных скиллов
+## Один плагин, семь отдельных скиллов
 
 Репозиторий — набор переиспользуемых скиллов, оформленный как плагин Codex. Установка плагина
-добавляет все шесть точек входа; вызов одного скилла не запускает остальные.
+добавляет все семь точек входа; вызов одного скилла не запускает остальные.
 
 | Скилл | Для отдельного использования |
 |---|---|
 | `figma-full-cycle` | Полная реализация фичи; вызывает спеку, импорт ассетов, сверку и проверку адаптивности |
 | `figma-feature-spec` | Спецификация по Figma без реализации приложения |
 | `import-figma-assets` | Импорт графики в каталог ассетов Xcode |
+| `swiftui-adaptive-layout` | Реализация и ревью адаптивной вёрстки SwiftUI и pager без Figma |
 | `figma-design-compare` | Сверка реализованных экранов с зафиксированной версией Figma |
 | `swiftui-adaptivity-check` | Проверка адаптивности с Figma или без макета |
 | `device-usage` | Проверка физического iPhone через Device Hub без Figma и полного цикла |
 
-Это основной репозиторий всех шести скиллов. Разработка, issues и релизы Device Usage теперь
+Это основной репозиторий всех семи скиллов. Разработка, issues и релизы Device Usage теперь
 ведутся здесь; прежний отдельный репозиторий удалён. `device-usage` по-прежнему можно
 устанавливать и вызывать отдельно.
 
@@ -98,7 +99,7 @@ Xcode, Computer Use, MCP-сервер или разрешения macOS. Про�
   `app-architecture`, `visual-comparison`, `code-review` и так далее. Переименованные, вынесенные в
   неймспейс, префиксованные плагином и совсем новые вендорские скиллы подхватываются так же; роль
   без кандидата уходит в задокументированный fallback. Жёстко по именам — только то, что лежит
-  здесь: `figma-full-cycle`, `figma-feature-spec`, `import-figma-assets`, `figma-design-compare`, `swiftui-adaptivity-check`, необязательный
+  здесь: `figma-full-cycle`, `figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`, `figma-design-compare`, `swiftui-adaptivity-check`, необязательный
   `device-usage`. Вызывается точное зарегистрированное имя, включая namespace плагина.
 - **Только для физического iPhone:** macOS, сопряжённый iPhone, Xcode с Device Hub и доступный
   desktop Computer Use для самостоятельного управления UI. Возможности проверяются по инструкции
@@ -138,7 +139,7 @@ cd figma-full-cycle
 ./install.sh
 ```
 
-`install.sh` ставит симлинки на все шесть скиллов в `~/.claude/skills` — после этого `git pull`
+`install.sh` ставит симлинки на все семь скиллов в `~/.claude/skills` — после этого `git pull`
 обновляет их на месте.
 
 ```bash
@@ -151,13 +152,16 @@ cd figma-full-cycle
 ./install.sh --uninstall                # удалить установленное
 ```
 
-`--skill` можно повторять. Выбор `figma-full-cycle` также устанавливает четыре обязательных
-скилла: `figma-feature-spec`, `import-figma-assets`, `figma-design-compare`,
-`swiftui-adaptivity-check`. `device-usage` остаётся необязательным. Полный цикл и каждый из двух
-визуальных скиллов устанавливают общий каталог `_figma-full-cycle-shared/` рядом со скиллами.
-В нём одна копия контрактов и read-only помощников; `SKILL.md` нет, отдельным скиллом он не является.
+`--skill` можно повторять. `figma-full-cycle` также устанавливает пять обязательных скиллов:
+`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`,
+`figma-design-compare`, `swiftui-adaptivity-check`.
+`device-usage` остаётся необязательным. Полный цикл и визуальные валидаторы также устанавливают
+общие ресурсы `_figma-full-cycle-shared/` (без `SKILL.md`). Спецификация и визуальные валидаторы
+зависят от `swiftui-adaptive-layout`; при переносе их копий нужна эта соседняя папка.
+Сам `swiftui-adaptive-layout` можно переносить одной папкой — без общих ресурсов, Figma и пайплайна.
 
 ```bash
+./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptive-layout
 ./install.sh --target ~/.codex/skills --copy --skill figma-design-compare
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptivity-check
 ```
@@ -193,6 +197,18 @@ cd figma-full-cycle
 ```text
 Продолжи <FEATURE>, старт: этап 5
 ```
+
+### Отдельный скилл адаптивной вёрстки
+
+```text
+Используй $swiftui-adaptive-layout: реализуй экран с гибкой вёрсткой и корректной safe area.
+Используй $swiftui-adaptive-layout: собери онбординг как единый pager с неподвижными общими элементами.
+```
+
+В скилле находятся LAY-01…LAY-13 и правила pager. Его папку можно переносить отдельно:
+Figma, плагин, общие скрипты и документы пайплайна не нужны. Скилл следует ограничениям проекта
+и явно сообщает о непроверенных конфигурациях. `swiftui-adaptivity-check` остаётся отдельным
+валидатором полной матрицы конфигураций. Полный цикл использует тот же скилл вёрстки без копий правил.
 
 ### Отдельные визуальные проверки
 
@@ -232,6 +248,9 @@ skills/
 │   ├── scripts/                     # ui_plan.py, manifest.py and tests
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
+├── swiftui-adaptive-layout/        # portable layout and pager rules
+│   ├── SKILL.md
+│   └── references/layout-rules.md
 ├── figma-feature-spec/              # stage 1, spec template
 ├── import-figma-assets/             # stage 2, imageset helpers
 ├── figma-design-compare/            # stage 5, standalone or pipeline

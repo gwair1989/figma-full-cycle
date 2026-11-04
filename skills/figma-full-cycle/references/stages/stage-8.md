@@ -1,6 +1,9 @@
 # Stage 8 — Final
 
-**Read before starting** (skip what the session already holds): the LAY-01…LAY-04, LAY-08…LAY-10, LAY-12, LAY-13 and COL-01…COL-05 rules being re-detected — [`../layout-adaptivity-contract.md`](../../../_figma-full-cycle-shared/references/layout-adaptivity-contract.md), [`../colors-contract.md`](../../../_figma-full-cycle-shared/references/colors-contract.md).
+**Read before starting** (skip what the session already holds): load the bundled
+[`swiftui-adaptive-layout`](../../../swiftui-adaptive-layout/SKILL.md) in review mode and read the
+LAY-01…LAY-04, LAY-08…LAY-10, LAY-12, LAY-13 rules being re-detected in its canonical reference.
+Read COL-01…COL-05 in the [Colors contract](../../../_figma-full-cycle-shared/references/colors-contract.md).
 
 ## Role binding
 

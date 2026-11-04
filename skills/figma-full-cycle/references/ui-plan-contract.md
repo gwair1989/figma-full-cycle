@@ -45,6 +45,13 @@ Any `waived` interaction or unknown requires:
 
 Do not use an undeclared free-form target such as `success`.
 
+For a [single-flow pager](../../_figma-full-cycle-shared/references/layout-adaptivity-contract.md#single-flow-pagers),
+declare one screen with ordered page states and map each Figma frame to its state. Describe shared
+and changing regions in `layout`; page interactions target state IDs on that screen. Record the
+chosen inputs/animation in the spec, include its section in `sources` with `kind: spec`, and use
+`source: spec` for policy-derived interactions. Static frames remain visual evidence, not proof
+that the user or Figma prototype specified those interactions. No new schema fields are needed.
+
 ## Manifest and project checks
 
 Run with both `--manifest` and `--project-root` in the real pipeline. The declared

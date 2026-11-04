@@ -35,7 +35,7 @@ Keep exact tool names and one selected provider/toolset per role in the ledger o
    `#Preview(arguments:)` can group loading/empty/content/error fixtures without duplicating the
    view. Use the project's state/dependency mechanism and deterministic fixtures; do not trigger
    production side effects or invent states. Keep the smallest/largest previews required by
-   [LAY-11](layout-adaptivity-contract.md#lay-11--prove-adaptivity-do-not-claim-it).
+   [LAY-11](../../swiftui-adaptive-layout/references/layout-rules.md#lay-11--prove-adaptivity-do-not-claim-it).
 2. Inspect the rendering tool's actual schema. Xcode 27 supports grouped previews and appearance,
    orientation and type-size variants; widget timeline/Live Activity options apply only to those
    targets. Canvas localization/resizing/contrast options do not establish matching MCP arguments.

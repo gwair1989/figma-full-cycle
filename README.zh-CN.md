@@ -11,7 +11,7 @@
 
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
-![技能：6](https://img.shields.io/badge/skills-6-blue)
+![技能：7](https://img.shields.io/badge/skills-7-blue)
 ![运行时依赖：无](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![目标 UI：SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
 
@@ -22,21 +22,22 @@
 
 ---
 
-## 一个插件，六个入口
+## 一个插件，七个入口
 
 本仓库既是一组可复用技能，也是可分发的 Codex 插件。
-安装插件后即可使用全部六个工作流程；调用其中一个不会启动其他流程。
+安装插件后即可使用全部七个工作流程；调用其中一个不会启动其他流程。
 
 | 技能 | 可独立用于 |
 |---|---|
 | `figma-full-cycle` | 实现完整的 Figma 功能；编排规格说明、资源、对比和适配性技能 |
 | `figma-feature-spec` | 编写功能规格说明，无需实现应用 |
 | `import-figma-assets` | 将图形资源导入 Xcode 资源目录 |
+| `swiftui-adaptive-layout` | 无需 Figma，构建和审查自适应 SwiftUI 布局与分页器 |
 | `figma-design-compare` | 将现有屏幕与锁定的 Figma 设计进行对比 |
 | `swiftui-adaptivity-check` | 检查受支持的配置，可使用 Figma，也可不使用 |
 | `device-usage` | 通过 Device Hub 测试实体 iPhone，无需 Figma 或流水线 |
 
-本仓库是全部六个技能的权威仓库。Device Usage 的开发、问题跟踪和版本发布现已迁入此处；
+本仓库是全部七个技能的权威仓库。Device Usage 的开发、问题跟踪和版本发布现已迁入此处；
 原独立仓库已移除。你仍可单独安装和调用 `device-usage`。
 
 Device Hub 是实体设备工作流程的主要通道，iPhone Mirroring 则作为备用方案。
@@ -92,7 +93,7 @@ Device Hub 是实体设备工作流程的主要通道，iPhone Mirroring 则作�
   `design-to-code-workflow`、`platform-ui-idiom`、`app-architecture`、`visual-comparison`、
   `code-review` 等。改名后、带命名空间、带插件前缀或供应商新推出的技能，都会以相同方式被识别；
   找不到匹配项的角色都会采用有文档说明的后备方案。只有本仓库随附的技能按名称固定：
-  `figma-full-cycle`、`figma-feature-spec`、`import-figma-assets`、`figma-design-compare`、
+  `figma-full-cycle`、`figma-feature-spec`、`import-figma-assets`、`swiftui-adaptive-layout`、`figma-design-compare`、
   `swiftui-adaptivity-check`，以及可选的 `device-usage`。随附技能的标识会解析为其实际注册名称，
   包括插件命名空间。
 - **仅针对实体 iPhone 检查：** macOS、已配对的实体 iPhone、带 Device Hub 的 Xcode，
@@ -132,7 +133,7 @@ cd figma-full-cycle
 ./install.sh
 ```
 
-`install.sh` 将全部六个技能以符号链接形式安装到 `~/.claude/skills`，因此 `git pull` 会直接更新它们。
+`install.sh` 将全部七个技能以符号链接形式安装到 `~/.claude/skills`，因此 `git pull` 会直接更新它们。
 
 ```bash
 ./install.sh --target ~/.codex/skills   # Codex
@@ -144,13 +145,16 @@ cd figma-full-cycle
 ./install.sh --uninstall                # 移除本脚本安装的内容
 ```
 
-`--skill` 可重复使用。选择 `figma-full-cycle` 时，还会安装它的四个配套技能：
-`figma-feature-spec`、`import-figma-assets`、`figma-design-compare`、`swiftui-adaptivity-check`。
-Device Usage 始终为可选项。完整流程技能以及两个视觉验证技能中的任意一个，都会在技能目录旁
-安装一份 `_figma-full-cycle-shared/`。该目录包含权威契约和只读辅助工具，
-没有 `SKILL.md`，也不是额外的技能入口。
+`--skill` 可以重复使用。`figma-full-cycle` 还会安装以下五个配套技能：
+`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`,
+`figma-design-compare`, `swiftui-adaptivity-check`.
+`device-usage` 仍为可选。完整流程和视觉检查技能还会安装共享资源
+`_figma-full-cycle-shared/`（没有 `SKILL.md`）。规格和视觉检查技能依赖
+`swiftui-adaptive-layout`，复制时也需要这个相邻目录。
+单独使用 `swiftui-adaptive-layout` 只需它自己的文件夹，无需共享资源、Figma 或流水线。
 
 ```bash
+./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptive-layout
 ./install.sh --target ~/.codex/skills --copy --skill figma-design-compare
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptivity-check
 ```
@@ -226,6 +230,9 @@ skills/
 │   ├── scripts/                     # ui_plan.py、manifest.py 及测试
 │   ├── templates/                   # PIPELINE、PIPELINE.local、UI_PLAN
 │   └── agents/openai.yaml
+├── swiftui-adaptive-layout/        # portable layout and pager rules
+│   ├── SKILL.md
+│   └── references/layout-rules.md
 ├── figma-feature-spec/              # 阶段 1，规格说明模板
 ├── import-figma-assets/             # 阶段 2，imageset 辅助工具
 ├── figma-design-compare/            # 阶段 5，可独立使用或用于流水线

@@ -60,6 +60,7 @@ Each role is a slot. `pinned` roles are satisfied by this repository and are nev
 |---|---|---|---|---|
 | `feature-spec` | Figma frame → written feature spec + node inventory | pinned: `figma-feature-spec` | 1 | blocker (repo broken) |
 | `asset-import` | exact Figma node bytes → project asset catalog, vector preserved, raster variants complete | pinned: `import-figma-assets` | 2 | blocker (repo broken) |
+| `adaptive-layout` | canonical SwiftUI layout and pager rules | pinned: `swiftui-adaptive-layout` | 1 (paging), 3–6, 8 | blocker (required companion missing) |
 | `physical-device-control` | physical iPhone walkthroughs, Device Hub input recovery, screenshots and logs | bundled `device-usage`, only when physical checks are requested | 5–7 (conditional) | report missing device skill / desktop control; preserve CLI diagnostics and mark required UI checks blocked |
 | `strings-inspection` | read-only localization inventory / lookup / diff / validate | pinned: `<shared-root>/scripts/localization_context.py` | preflight, 3, 8 | blocker |
 | `ui-plan-validation` | UI Plan schema + phase gates | pinned: `scripts/ui_plan.py` | 1, 3, 7 | blocker |

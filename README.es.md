@@ -12,7 +12,7 @@ aprobación, un commit por etapa y un manifiesto versionado como fuente de verda
 
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
-![Skills: 6](https://img.shields.io/badge/skills-6-blue)
+![Skills: 7](https://img.shields.io/badge/skills-7-blue)
 ![Dependencias de ejecución: ninguna](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![Interfaz de destino: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
 
@@ -25,21 +25,22 @@ aprobación, un commit por etapa y un manifiesto versionado como fuente de verda
 
 ---
 
-## Un plugin, seis puntos de entrada
+## Un plugin, siete puntos de entrada
 
 Este repositorio es tanto una colección de skills reutilizables como un plugin distribuible de Codex.
-Instalar el plugin habilita los seis flujos de trabajo; invocar uno no inicia los demás.
+Instalar el plugin habilita los siete flujos de trabajo; invocar uno no inicia los demás.
 
 | Skill | Uso independiente |
 |---|---|
 | `figma-full-cycle` | Implementar una funcionalidad completa de Figma; coordina las skills de especificación, recursos, comparación y adaptabilidad |
 | `figma-feature-spec` | Redactar una especificación de funcionalidad sin implementar la aplicación |
 | `import-figma-assets` | Importar elementos gráficos a un catálogo de recursos de Xcode |
+| `swiftui-adaptive-layout` | Implementar y revisar interfaces SwiftUI adaptativas y pagers sin Figma |
 | `figma-design-compare` | Comparar pantallas existentes con un diseño de Figma fijado como referencia |
 | `swiftui-adaptivity-check` | Verificar las configuraciones admitidas, con o sin Figma |
 | `device-usage` | Probar un iPhone físico mediante Device Hub, sin Figma ni pipeline |
 
-Este es el repositorio canónico de las seis skills. El desarrollo, las incidencias y las versiones
+Este es el repositorio canónico de las siete skills. El desarrollo, las incidencias y las versiones
 de Device Usage se gestionan aquí; el antiguo repositorio independiente se ha eliminado. Aún puedes
 instalar e invocar `device-usage` por separado.
 
@@ -144,7 +145,7 @@ cd figma-full-cycle
 ./install.sh
 ```
 
-`install.sh` crea enlaces simbólicos de las seis skills en `~/.claude/skills`, por lo que `git pull`
+`install.sh` crea enlaces simbólicos de las siete skills en `~/.claude/skills`, por lo que `git pull`
 las actualiza directamente.
 
 ```bash
@@ -157,13 +158,16 @@ las actualiza directamente.
 ./install.sh --uninstall                # eliminar lo que instaló
 ```
 
-`--skill` se puede repetir. Seleccionar `figma-full-cycle` instala también sus cuatro complementarias:
-`figma-feature-spec`, `import-figma-assets`, `figma-design-compare` y `swiftui-adaptivity-check`.
-Device Usage sigue siendo opcional. El ciclo completo y cualquiera de los validadores visuales
-instalan `_figma-full-cycle-shared/` una sola vez junto a los directorios de las skills. Contiene
-contratos canónicos y utilidades de solo lectura; no tiene `SKILL.md` ni es otro punto de entrada.
+`--skill` se puede repetir. `figma-full-cycle` también instala cinco skills complementarias:
+`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`,
+`figma-design-compare`, `swiftui-adaptivity-check`.
+Device Usage sigue siendo opcional. El ciclo completo y los validadores visuales también instalan
+`_figma-full-cycle-shared/` (sin `SKILL.md`). La especificación y los validadores dependen de
+`swiftui-adaptive-layout`; sus copias necesitan esa carpeta vecina.
+`swiftui-adaptive-layout` sola solo necesita su propia carpeta, sin recursos compartidos, Figma ni pipeline.
 
 ```bash
+./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptive-layout
 ./install.sh --target ~/.codex/skills --copy --skill figma-design-compare
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptivity-check
 ```
@@ -246,6 +250,9 @@ skills/
 │   ├── scripts/                     # ui_plan.py, manifest.py y pruebas
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
+├── swiftui-adaptive-layout/        # portable layout and pager rules
+│   ├── SKILL.md
+│   └── references/layout-rules.md
 ├── figma-feature-spec/              # etapa 1, plantilla de especificación
 ├── import-figma-assets/             # etapa 2, utilidades de imageset
 ├── figma-design-compare/            # etapa 5, independiente o dentro del pipeline

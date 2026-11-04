@@ -1,7 +1,7 @@
 # <FEATURE> — Pipeline manifest
 
 > The full cycle's source of truth. Only the main thread of the `figma-full-cycle` skill writes here.
-> pipeline_schema_version: 16
+> pipeline_schema_version: 17
 > run_id: <RUN_ID> <!-- date+slug; new on a fresh start, preserved across resume -->
 > Figma: <FIGMA_URL>
 > Figma pin: fileKey=<KEY> node=<NODE> version=<VERSION_OR_HASH> checked_at=<TS>
@@ -23,6 +23,7 @@
 |------|----------------------------------------|---------------|---------------------|--------|--------|
 | `feature-spec` | `figma-feature-spec` | `skill / repo-internal` | pinned | `ready` | 1 |
 | `asset-import` | `import-figma-assets` | `skill / repo-internal` | pinned | `ready` | 2 |
+| `adaptive-layout` | `swiftui-adaptive-layout` | `skill / repo-internal` | pinned | `ready` | 1 (paging), 3–6, 8 |
 | `strings-inspection` | `<shared-root>/scripts/localization_context.py` | `script / repo-internal` | pinned | `ready` | preflight, 3, 8 |
 | `ui-plan-validation` | `scripts/ui_plan.py` | `script / repo-internal` | pinned | `ready` | 1, 3, 7 |
 | `layout-color-guard` | `<project guard / shared ui_guard.py>` | `script / <project / repo-internal>` | | `todo` | 3, 8 |
@@ -91,7 +92,7 @@ Only `resolved-from-docs` or `resolved-from-user` permits architecture-dependent
 
 | Area | Project sources (`path#section @ digest`) | Project rule | Skill baseline | Resolved decision | Status |
 |------|------------------------------------------|--------------|----------------|-------------------|--------|
-| Layout | | | `<shared-root>/references/layout-adaptivity-contract.md` (LAY-01…LAY-13) | `<reference canvas; scaling API; smallest/largest device; orientations; patterns the project forbids>` | `todo` |
+| Layout | | | `swiftui-adaptive-layout/references/layout-rules.md` (LAY-01…LAY-13, pagers) | `<reference canvas; scaling API; smallest/largest device; orientations; patterns the project forbids>` | `todo` |
 | Strings | | | `<shared-root>/references/project-ui-conventions.md#strings-baseline` | | `todo` |
 | Typography | | | `<shared-root>/references/project-ui-conventions.md#typography-baseline` | | `todo` |
 | Colors | | | `<shared-root>/references/colors-contract.md` (COL-01…COL-10) | `<palette mechanism + naming scheme; semantic layer location; system slots; appearance variants; project guard invocation; literal allowlist>` | `todo` |
@@ -222,7 +223,7 @@ The commit subject in the table is the **actual** one from git; one stage = one 
 
 ## UI policy checks (stages 3 and 8)
 
-> One row per detection from `<shared-root>/references/layout-adaptivity-contract.md` and `<shared-root>/references/colors-contract.md`, run over the feature's changed files. A hit is a stage 3 blocker, not a stage 5 remark. `waived` requires a reason and the user's decision. Where the project ships its own guard, record its exact invocation in the detection column and run that instead.
+> One row per detection from `swiftui-adaptive-layout/references/layout-rules.md` and `<shared-root>/references/colors-contract.md`, run over the feature's changed files. A hit is a stage 3 blocker, not a stage 5 remark. `waived` requires a reason and the user's decision. Where the project ships its own guard, record its exact invocation in the detection column and run that instead.
 >
 > Run: `<exact command>` — the project's guard, or `python3 <shared-root>/scripts/ui_guard.py check --project-root . --changed-since <BASE_SHA> --reference-canvas <W>x<H> --asset-catalog <path>`
 > Result: `<UI_GUARD_CLEAN / UI_GUARD_DIRTY>` at `<TS>`, `<n>` findings, `<n>` waived, `<n>` files scanned
