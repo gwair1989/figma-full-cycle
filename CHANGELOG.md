@@ -8,6 +8,14 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Tab bar guidance in `swiftui-adaptive-layout`. Hide the bar on pushed screens and restore it
+  with the return transition to the tab root. Cover nested pops and canceled swipe-back gestures
+  in runtime verification.
+- Keyboard dismissal guidance in `swiftui-adaptive-layout`: plan an exit for every editable field,
+  enable all applicable defaults (Done on Return, interactive scroll dismissal and tap on blank
+  space) unless project documentation specifies otherwise, and verify the draft and layout with
+  the keyboard open and after dismissal. The pipeline plans this in the spec and implements it in
+  stage 3, including in `ui-first`.
 - Standalone `swiftui-adaptive-layout` with the canonical LAY-01…LAY-13 and pager rules. Its folder
   works alone without Figma, a manifest or shared helpers; the full cycle, spec and visual checks
   consume the same rules. The shared layout reference now holds pipeline integration only.

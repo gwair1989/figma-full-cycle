@@ -4,7 +4,7 @@
 [`swiftui-adaptive-layout`](../../../swiftui-adaptive-layout/SKILL.md) through its exact registered
 name and read its rules in full. Read the [pipeline layout integration](../../../_figma-full-cycle-shared/references/layout-adaptivity-contract.md)
 and [Colors contract](../../../_figma-full-cycle-shared/references/colors-contract.md).
-This stage enforces LAY-01…LAY-13, the pager contract and COL-01…COL-09.
+This stage enforces the canonical layout rules and COL-01…COL-09.
 
 ## Role binding
 
@@ -22,6 +22,12 @@ Per area:
 - **Accessibility** — only on an explicit requirement.
 - **Colors** — the resolved Colors contract and rules COL-01…COL-09: the view references a semantic token, never a palette entry or an inline literal in any form, and a value with no token is a question, not an improvisation.
 - **Layout** — the resolved Layout contract and rules LAY-01…LAY-13: native flexible layout, no fixed reference canvas/global scale, no static offset layout, no screen-sized rounded mask, and no overflow artwork sizing the root stack, however the design-to-code output arrives.
+- **Text entry** — implement the planned
+  [keyboard dismissal](../../../swiftui-adaptive-layout/references/layout-rules.md#keyboard-dismissal)
+  here, including in `ui-first`.
+- **Tab bar** — apply the planned
+  [visibility during push and pop](../../../swiftui-adaptive-layout/references/layout-rules.md#tab-bar-visibility-on-push-and-pop)
+  to the existing navigation flow, including in `ui-first`.
 - **Paging** — follow the [single-flow pager contract](../../../_figma-full-cycle-shared/references/layout-adaptivity-contract.md#single-flow-pagers).
   Implement its UI inputs and animated page changes here, including in `ui-first`; only business
   effects and routes outside the pager wait for stage 7.
@@ -50,6 +56,8 @@ path; successful preview rendering does not replace the build gate.
 - For each pager, source inspection and a runtime walkthrough confirm the recorded page states,
   inputs and animation, synchronized indicator and stationary shared elements. Record actions and
   observed results; a still screenshot or clean UI guard run does not prove paging behavior.
+- Record the applicable runtime checks for keyboard dismissal and tab bar transitions from the
+  [layout verification rules](../../../swiftui-adaptive-layout/references/layout-rules.md#3-verification).
 - No resolved UI convention bypassed.
 - LAY-01…LAY-13 and COL-01…COL-05 detections run over the feature's changed files — or the project's own color guard with its documented invocation — and come back clean or waived in the manifest:
 

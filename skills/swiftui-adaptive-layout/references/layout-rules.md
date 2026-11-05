@@ -20,6 +20,59 @@ Record in the implementation note or review findings, or the caller's existing s
 
 **Precedent in code never outranks documentation.** When existing screens use one approach while documentation marks it legacy or forbidden for new screens, the documentation wins and copying the legacy screen is prohibited; only a genuinely ambiguous wording becomes a `conflict`. `inferred-from-code` is acceptable for this area only when there is no documentation at all.
 
+### Keyboard dismissal
+
+When a screen has a `TextField`, `SecureField`, `TextEditor` or another editable text input,
+plan a discoverable way to dismiss the software keyboard for each input before implementing the
+layout. Where project documentation specifies different behavior, follow it. Otherwise implement
+every applicable default below from the start, without asking the user. The defaults can coexist:
+one working route does not replace the others. Record the applicable routes as UI implementation
+defaults in the implementation note or the caller's spec.
+
+| When | Default |
+|---|---|
+| A single-line field has a Return key that only ends editing | Use [`.submitLabel(.done)`](https://developer.apple.com/documentation/swiftui/view/submitlabel(_:)) and `.onSubmit` to clear focus. Preserve established Next, Search, Send and other submit actions, and scope the handler so it cannot trigger a parent submit by accident. |
+| The screen already scrolls and scrolling does not need to keep editing active | Apply [`scrollDismissesKeyboard(.interactively)`](https://developer.apple.com/documentation/swiftui/view/scrolldismisseskeyboard(_:)) to the scroll container on supported targets (iOS 16+). If scrolling a draft must keep the keyboard open, use `.never` where needed. |
+| A blank, noninteractive area is available | Clear focus on tap. Attach the gesture only to that hit area and leave buttons, links, text selection and scrolling to their own handlers. Treat the tap as a shortcut alongside a discoverable way to dismiss. |
+
+If these defaults and existing controls leave no discoverable exit (for example, a number pad
+without Return), propose a localized dismissal button in
+[`ToolbarItem(placement: .keyboard)`](https://developer.apple.com/documentation/swiftui/toolbaritemplacement/keyboard)
+where supported. Add a new toolbar button only when the project specifies it or the user agrees.
+
+Use the existing focus owner or [`@FocusState`](https://developer.apple.com/documentation/swiftui/focusstate)
+with `.focused`; clear it with `false` for a Boolean or `nil` for an optional field enum. Respect
+the deployment target and reuse the project's compatible fallback on older targets. Dismissal
+ends editing and keeps the draft; it must not introduce submission, validation, persistence,
+navigation or cancellation. Ask only if there is no compatible, discoverable route or a required
+product decision cannot be separated from dismissal.
+
+Keep editable content within the keyboard safe area. On compact heights, allow the focused field
+and any controls needed to finish editing to remain visible or reachable by scrolling. Let
+decorative backgrounds extend independently; do not ignore the keyboard safe area on form content.
+
+### Tab bar visibility on push and pop
+
+On iOS, show the tab bar at the root of a tab and hide it on screens pushed from that root,
+including deeper destinations. Restore it as part of the return transition to the root. Apply
+this default to established push routes unless project documentation specifies different
+behavior. Record where the bar is visible and which actions return to the root.
+
+- For a system `TabView`, declare visibility on the tab root and each pushed destination using
+  [`toolbarVisibility(_:for:)`](https://developer.apple.com/documentation/swiftui/view/toolbarvisibility(_:for:))
+  with `.tabBar` (`.visible` at the root, `.hidden` on pushed screens). Use
+  [`toolbar(_:for:)`](https://developer.apple.com/documentation/swiftui/view/toolbar(_:for:))
+  on iOS 16–17. Keep the native navigator in charge of system Back and interactive pop.
+- For a custom tab bar, the existing tab or navigation owner updates visibility and starts the
+  push or pop as part of the same transition. Have an app-owned Back button or other return
+  action send that owner the destination once the return is accepted. Show the bar for a
+  return to the root and keep it hidden for a return to an intermediate screen. For system Back
+  and swipe-back, use the navigator's transition hooks. A canceled swipe must restore the
+  pushed screen's hidden state.
+- Drive custom visibility at transition start. A visibility binding based on `path.isEmpty`,
+  `onDisappear`, or a deferred callback can leave the bar out of sync with the navigation
+  animation.
+
 ### Single-flow pagers
 
 When a page view / page indicator identifies successive pages of one flow, implement them as **one
@@ -233,6 +286,17 @@ markers do not silently override project requirements.
 Pager structure and motion require source inspection and a runtime walkthrough: verify every page,
 each enabled input, synchronized selection/indicator and stationary shared elements during motion.
 Neither `ui_guard.py` nor still screenshots prove this behavior.
+
+For tab bar visibility, run the push and each supported return to the root in the app. Cover Back,
+programmatic return, and completed and canceled swipe-back when enabled. If the stack has deeper
+destinations, check that a pop to another pushed screen keeps the bar hidden. Watch the transition
+and bottom inset for a late reappearance, a flash, or a second layout jump.
+
+For text entry, open and dismiss the keyboard using each chosen route in the running app. Check
+that the draft survives, Return keeps its intended behavior, and neighboring controls still work.
+On the smallest supported layout, verify the focused field and finishing controls are reachable
+with the keyboard open and that layout recovers after dismissal. Record untested routes as gaps;
+still captures can show keyboard layout but cannot prove dismissal.
 
 ## 4. Failure catalog
 

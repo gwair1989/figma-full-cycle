@@ -1,14 +1,15 @@
 ---
 name: swiftui-adaptive-layout
-description: 'Use when implementing, refactoring or reviewing adaptive SwiftUI layout: flexible containers, frames, alignment, padding, safe areas, backgrounds, decorative overflow and single-flow pagers with shared stationary elements. Works from project requirements, code or a design, without requiring Figma or a pipeline. Not a replacement for a full device-matrix adaptivity check.'
+description: 'Use when implementing, refactoring or reviewing adaptive SwiftUI layout: flexible containers, frames, alignment, padding, safe areas, keyboard dismissal, tab bar visibility during push navigation, backgrounds, decorative overflow and single-flow pagers with shared stationary elements. Works from project requirements, code or a design, without requiring Figma or a pipeline. Not a replacement for a full device-matrix adaptivity check.'
 ---
 
 # SwiftUI Adaptive Layout
 
 Build and review native flexible SwiftUI layout using the canonical
-[layout rules](references/layout-rules.md), including LAY-01…LAY-13 and single-flow pagers.
+[layout rules](references/layout-rules.md), including LAY-01…LAY-13, keyboard dismissal,
+tab bar visibility during push navigation and single-flow pagers.
 Read those rules in full before implementation or layout review. For specification-only work,
-read the relevant rule, such as **Single-flow pagers**, without starting implementation.
+read the relevant rule without starting implementation.
 
 ## Scope and inputs
 
@@ -35,7 +36,10 @@ runtime walkthrough outside that scope. Unobserved motion remains unverified.
    Without a design, use documented component sizes and relational requirements; no Figma access
    or invented reference canvas is needed.
 2. Separate screen containers, shared chrome, content and decoration. Describe parent/child
-   relations and intended edge insets. If page indicators identify pages of one flow, apply
+   relations and intended edge insets. For screens with editable text, plan how the keyboard
+   dismisses using [Keyboard dismissal](references/layout-rules.md#keyboard-dismissal).
+   For pushes from a tab root, apply [Tab bar visibility](references/layout-rules.md#tab-bar-visibility-on-push-and-pop).
+   If page indicators identify pages of one flow, apply
    **Single-flow pagers**: record page order, stable/changing regions, inputs and animation.
 3. Implement or review against LAY-01…LAY-13. Prefer flexible frames, alignment and padding;
    bound decorative overflow locally and keep backgrounds independent of content safe areas.
@@ -45,8 +49,8 @@ runtime walkthrough outside that scope. Unobserved motion remains unverified.
    Follow LAY-11 for required previews, native-device coverage and edge measurements. A project
    or caller-supplied layout guard can support source review; this skill bundles no scripts and
    its operation does not depend on one. Record what each tool actually checked and manually
-   inspect uncovered rules. For implemented pagers or requested interaction checks, exercise every
-   enabled input in the running app; still images cannot prove transitions or stationary elements.
+   inspect uncovered rules. Exercise pager inputs, keyboard dismissal and tab bar transitions
+   in the running app when implemented or requested for interaction review.
 5. Return changes or findings, resolved constraints/deviations, verification evidence and missing
    coverage in the user's language. A standalone invocation needs no generated spec, UI Plan,
    manifest, report file, branch or commit. Save a report only when requested. In pipeline mode,

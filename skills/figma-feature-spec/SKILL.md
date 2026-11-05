@@ -51,6 +51,8 @@ Record the selected architecture and its source (`path#section` or user decision
    Take one `get_screenshot` per unique screen and each visually distinct pager state; call
    `get_design_context` only where copy, colors, dimensions or structure are actually needed.
 4. **Fill the template block per screen:**
+   - **Text entry:** for screens with editable text, choose and record dismissal using
+     [Keyboard dismissal](../swiftui-adaptive-layout/references/layout-rules.md#keyboard-dismissal).
    - Description derived from the visual (what the screen is, key elements).
    - **Asset inventory:** node-ids of icons, photos and illustrations that stage 2 will feed to
      `import-figma-assets`; classify raster vs vector; propose an asset name. Mark a complex masked
@@ -61,6 +63,8 @@ Record the selected architecture and its source (`path#section` or user decision
 5. **Navigation map (mermaid)** — from frame order, names and CTA buttons. Mark guessed edges with `?`.
    Keep page changes inside their pager; distinguish recorded pager defaults from prototype/user
    requirements and from unresolved navigation beyond the flow.
+   For established pushes from a tab root, record
+   [tab bar visibility and return actions](../swiftui-adaptive-layout/references/layout-rules.md#tab-bar-visibility-on-push-and-pop).
 6. **Copy typos** — find them (e.g. "Add animail", "Galery"), mark `⚠️ typo`, and note "the code uses
    the corrected string through the centralized copy mechanism".
 7. **Open questions / assumptions** — collect everything the design cannot answer: required fields,
@@ -84,8 +88,8 @@ At stage 1 assets are **inventoried only** (node-id + classification). Downloadi
 ## Guardrails
 
 - **Never invent product decisions.** Anything the design does not state goes to "Open questions" as
-  a `TBD`, not into the spec as a fact. The referenced single-flow pager defaults are permitted UI
-  decisions; label them as defaults rather than behavior observed in static Figma frames.
+  a `TBD`, not into the spec as a fact. Record the referenced layout defaults as UI
+  implementation decisions. Attribute observed behavior to its actual source.
 - **Spec only:** no code, no asset import, no project edits beyond the single md file.
 - **Output language follows the user's language** — the language of the request, unless the user asks
   for another. Structural markers stay as the template defines them so downstream stages can parse
