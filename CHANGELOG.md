@@ -6,6 +6,8 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-11-05
+
 ### Added
 
 - Tab bar guidance in `swiftui-adaptive-layout`. Hide the bar on pushed screens and restore it
@@ -32,18 +34,20 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Updated Xcode tooling guidance for Xcode 27 through 27.2. Discover preview, build and
+  simulator capabilities separately, record the actual preview destination, and use a project
+  editor that supports the existing configuration format.
 - Translated Device Usage instructions, references and agent metadata into English, replaced
   Russian trigger examples in the other skills, and removed remaining Russian text from repository
   documentation. `README.ru.md` remains in Russian; generated project documents still follow the
   user's language, and the validator still accepts legacy asset headings in existing manifests.
 - Extracted stages 5 and 6 into standalone `figma-design-compare` and `swiftui-adaptivity-check`.
-  Stage files now hand off to the bundled skills; pipeline schema 16 pins their role bindings.
+  Stage files now hand off to the bundled skills.
   Standalone checks write their own reports, need no pipeline manifest or UI Plan, and adaptivity
   supports native screenshot review without Figma, a mock or `sips`.
 - Moved shared UI/Figma contracts and the read-only screenshot, UI guard and localization helpers
   into `skills/_figma-full-cycle-shared/`, with one canonical copy. The installer adds these resources
-  for consuming skills, includes four companions for a full-cycle install and preserves shared
-  resources on uninstall. Plugin metadata and documentation now describe six entry points.
+  for consuming skills and preserves them on uninstall.
 - Aligned Figma Feature Spec instructions and template with the full-cycle stage numbers:
   assets at stage 2, UI implementation at stage 3, and business logic at stage 7. The template
   now lists the remaining stages through final review and the `ui-first` pause after stage 6.
@@ -55,8 +59,8 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Horizontal scrolling guidance now separates contact drag from indirect scroll, bounds carousel
   overshoot retries, and checks whether the active API can express horizontal input or held
   Shift plus scroll in Mirroring.
-- Removed links to the former `gwair1989/device-usage` repository after its deletion. All four
-  skills continue to be maintained here, with independent Device Usage installation preserved.
+- Removed links to the former `gwair1989/device-usage` repository after its deletion. Device Usage
+  remains independently installable from this repository.
 
 ## [1.1.0] — 2026-10-19
 
@@ -360,6 +364,7 @@ First public release.
   implementation checklist.
 - `install.sh` for symlink or copy installation into any agent skills directory.
 
-[Unreleased]: https://github.com/gwair1989/figma-full-cycle/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/gwair1989/figma-full-cycle/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/gwair1989/figma-full-cycle/releases/tag/v1.2.0
 [1.1.0]: https://github.com/gwair1989/figma-full-cycle/releases/tag/v1.1.0
 [1.0.0]: https://github.com/gwair1989/figma-full-cycle/releases/tag/v1.0.0
