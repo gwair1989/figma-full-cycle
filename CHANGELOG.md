@@ -6,6 +6,22 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Vertical overflow rule in `swiftui-adaptive-layout`. A screen intended to fit without scrolling
+  keeps all required content and controls visible together within the safe area through flexible
+  spacing, bounded artwork or a compact arrangement, instead of a vertical `ScrollView` added only
+  to absorb overflow. Verify the full layout on the smallest supported device; when content still
+  cannot fit, report the screen, state, configuration, the blocker and a concrete proposed change.
+
+### Changed
+
+- `swiftui-adaptivity-check` now also triggers on screen content wrapped in a vertical `ScrollView`
+  without `ForEach`, `List` or an equivalent list structure, including extracted child views. It
+  resolves scroll intent from requirements, brief or design, keeps unresolved intent as a coverage
+  gap, reports a wrapper added solely for overflow as a finding and requires full visibility on the
+  smallest supported device for screens intended to fit.
+
 ## [1.2.0] — 2026-11-05
 
 ### Added

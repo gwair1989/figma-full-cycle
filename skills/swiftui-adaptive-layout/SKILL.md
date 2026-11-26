@@ -7,7 +7,7 @@ description: 'Use when implementing, refactoring or reviewing adaptive SwiftUI l
 
 Build and review native flexible SwiftUI layout using the canonical
 [layout rules](references/layout-rules.md), including LAY-01…LAY-13, keyboard dismissal,
-tab bar visibility during push navigation and single-flow pagers.
+vertical overflow, tab bar visibility during push navigation and single-flow pagers.
 Read those rules in full before implementation or layout review. For specification-only work,
 read the relevant rule without starting implementation.
 
@@ -43,6 +43,8 @@ runtime walkthrough outside that scope. Unobserved motion remains unverified.
    **Single-flow pagers**: record page order, stable/changing regions, inputs and animation.
 3. Implement or review against LAY-01…LAY-13. Prefer flexible frames, alignment and padding;
    bound decorative overflow locally and keep backgrounds independent of content safe areas.
+   Apply [Vertical overflow](references/layout-rules.md#vertical-overflow) to screens intended
+   to fit without scrolling.
    Preserve the existing state owner. For paging, try standard platform controls first and
    resolve the documented custom-animation question before building a custom pager.
 4. Verify the changed scope with the project's available build and preview/runtime routes.

@@ -20,6 +20,19 @@ Record in the implementation note or review findings, or the caller's existing s
 
 **Precedent in code never outranks documentation.** When existing screens use one approach while documentation marks it legacy or forbidden for new screens, the documentation wins and copying the legacy screen is prohibited; only a genuinely ambiguous wording becomes a `conflict`. `inferred-from-code` is acceptable for this area only when there is no documentation at all.
 
+### Vertical overflow
+
+When a screen is intended to fit without scrolling, keep all required content and controls
+visible together within the safe area. Adapt the layout with flexible spacing, bounded artwork,
+or a compact arrangement within the resolved project constraints. Do not wrap the screen in a
+vertical `ScrollView` solely because its content exceeds the available height.
+
+Verify the full layout on the smallest supported device in each affected state intended to fit
+without scrolling. Use native evidence under LAY-11 and record missing coverage if the required
+configuration is unavailable. If the content still cannot fit within the resolved constraints,
+report the affected screen, state and device/configuration, what prevents the content from
+resizing or reflowing, and a concrete proposed change that would let it fit.
+
 ### Keyboard dismissal
 
 When a screen has a `TextField`, `SecureField`, `TextEditor` or another editable text input,

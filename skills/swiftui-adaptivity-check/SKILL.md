@@ -1,6 +1,6 @@
 ---
 name: swiftui-adaptivity-check
-description: 'Use when checking existing SwiftUI screens across device sizes, safe areas, appearances, text sizes, locales, orientations or keyboard states. Works without Figma, standalone or as stage 6 of figma-full-cycle. Triggers: "check adaptivity", "check the screen on a small iPhone", "check the layout across devices". Not for Figma visual fidelity or implementing business logic.'
+description: 'Use when checking existing SwiftUI screens across device sizes, safe areas, appearances, text sizes, locales, orientations or keyboard states, or when screen content is wrapped in a vertical ScrollView without ForEach, List or an equivalent list structure. Works without Figma, standalone or as stage 6 of figma-full-cycle. Triggers: "check adaptivity", "check the screen on a small iPhone", "check the layout across devices". Not for Figma visual fidelity or implementing business logic.'
 ---
 
 # SwiftUI Adaptivity Check
@@ -34,6 +34,13 @@ Unknown support boundaries are a coverage question; one reference device cannot 
    supported content sizes, documented locales/directions and long copy, supported orientations,
    keyboard and safe-area cases. VoiceOver, Reduce Motion and increased contrast require an active
    Accessibility requirement.
+   When source is available, review vertical `ScrollView` wrappers around screen content that
+   has no list structure. Inspect extracted child views as well. A list structure can use
+   `ForEach`, `List`, or an equivalent custom arrangement of repeated item rows. For a wrapper
+   without such a structure, resolve scroll intent from the project requirements, brief or design.
+   Record unresolved intent as a coverage gap. When the screen is intended to fit without scrolling,
+   apply [Vertical overflow](../swiftui-adaptive-layout/references/layout-rules.md#vertical-overflow).
+   Treat a wrapper added solely to accommodate overflow as a finding in that case.
 2. Bring screens up directly and capture every required row. Keep geometry-bearing screens'
    smallest/largest Previews required by LAY-11; adding them needs existing fix authorization,
    otherwise report missing required Previews as a finding. Supplied captures cover only their
@@ -64,7 +71,8 @@ Unknown support boundaries are a coverage question; one reference device cannot 
 4. Apply LAY-11 manual coverage to mechanically checked rows. Its cross-aspect clipping limits
    remain binding; inspect truncation/reflow, overlap and control placement. Verify intended edge
    relations on smallest/largest targets and the system-owned root shape, including oversized
-   decoration, under shared rules.
+   decoration, under shared rules. For screens intended to fit without scrolling, verify that
+   all required content and controls are visible together on the smallest supported device.
 5. For pending translations use sanctioned pseudolocales/fixtures or retain pending coverage/an
    approved waiver under project policy. Do not manufacture translations. Track source-layout
    success separately from translation readiness.
@@ -76,7 +84,8 @@ Unknown support boundaries are a coverage question; one reference device cannot 
 ## Completion criteria
 
 - Every required row has reviewed evidence: UI fits, no unintended letterboxing, clipping or
-  overlap, and background reaches system-provided edges.
+  overlap, and background reaches system-provided edges. Rows intended to fit without scrolling
+  meet the linked vertical overflow rule.
 - LAY-11 edge-invariant, Preview and manual-review requirements are met; unavailable required
   configurations stay open rather than being replaced by an available device.
 - Mechanical rows contain actual markers/JSON; no-reference/no-helper rows name the fallback
