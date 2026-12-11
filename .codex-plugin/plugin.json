@@ -1,6 +1,6 @@
 {
   "name": "figma-full-cycle",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Seven separately invocable skills for Figma implementation, specifications, Xcode assets, adaptive SwiftUI layout, design comparison, adaptivity checks and physical iPhone testing.",
   "author": { "name": "gwair1989", "url": "https://github.com/gwair1989" },
   "homepage": "https://github.com/gwair1989/figma-full-cycle",

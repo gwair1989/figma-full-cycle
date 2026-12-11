@@ -6,6 +6,8 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-12-11
+
 ### Added
 
 - Vertical overflow rule in `swiftui-adaptive-layout`. A screen intended to fit without scrolling
@@ -380,7 +382,8 @@ First public release.
   implementation checklist.
 - `install.sh` for symlink or copy installation into any agent skills directory.
 
-[Unreleased]: https://github.com/gwair1989/figma-full-cycle/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/gwair1989/figma-full-cycle/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/gwair1989/figma-full-cycle/releases/tag/v1.2.1
 [1.2.0]: https://github.com/gwair1989/figma-full-cycle/releases/tag/v1.2.0
 [1.1.0]: https://github.com/gwair1989/figma-full-cycle/releases/tag/v1.1.0
 [1.0.0]: https://github.com/gwair1989/figma-full-cycle/releases/tag/v1.0.0
