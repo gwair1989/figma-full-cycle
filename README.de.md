@@ -12,7 +12,7 @@ und einem versionierten Manifest als verbindlicher Referenz.
 
 [![Lizenz: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
-![Skills: 7](https://img.shields.io/badge/skills-7-blue)
+![Skills: 8](https://img.shields.io/badge/skills-8-blue)
 ![Laufzeitabhängigkeiten: keine](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![Ziel-UI: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
 
@@ -25,10 +25,10 @@ und einem versionierten Manifest als verbindlicher Referenz.
 
 ---
 
-## Ein Plugin, sieben Einstiegspunkte
+## Ein Plugin, acht Einstiegspunkte
 
 Dieses Repository ist sowohl eine Sammlung wiederverwendbarer Skills als auch ein verteilbares
-Codex-Plugin. Nach der Installation sind alle sieben Workflows verfügbar; der Aufruf eines Workflows startet die anderen nicht.
+Codex-Plugin. Nach der Installation sind alle acht Workflows verfügbar; der Aufruf eines Workflows startet die anderen nicht.
 
 | Skill | Eigenständig verwenden für |
 |---|---|
@@ -36,11 +36,12 @@ Codex-Plugin. Nach der Installation sind alle sieben Workflows verfügbar; der A
 | `figma-feature-spec` | Erstellung einer Feature-Spezifikation ohne Implementierung der App |
 | `import-figma-assets` | Import von Grafiken in einen Xcode-Asset-Katalog |
 | `swiftui-adaptive-layout` | Adaptive SwiftUI-Layouts und Pager ohne Figma implementieren und prüfen |
+| `swiftui-compact-layout` | SwiftUI-Ansichten ohne Scrollen an das iPhone SE anpassen. Der eigene Ordner genügt |
 | `figma-design-compare` | Vergleich bestehender Screens mit einem festgelegten Figma-Design |
 | `swiftui-adaptivity-check` | Prüfung unterstützter Konfigurationen, mit oder ohne Figma |
 | `device-usage` | Tests auf einem physischen iPhone über Device Hub, ohne Figma oder Pipeline |
 
-Dies ist das maßgebliche Repository für alle sieben Skills. Entwicklung, Issues und Releases von
+Dies ist das maßgebliche Repository für alle acht Skills. Entwicklung, Issues und Releases von
 Device Usage finden jetzt hier statt; das frühere eigenständige Repository wurde entfernt.
 `device-usage` lässt sich weiterhin separat installieren und aufrufen.
 
@@ -102,7 +103,7 @@ Zwei Eigenschaften machen das in der Praxis handhabbar:
   Umbenannte Skills, Skills mit Namespace oder Plugin-Präfix und ganz neue Anbieter-Skills werden auf
   dieselbe Weise erkannt; findet sich für eine Rolle nichts, greift ein dokumentierter Ersatzweg.
   Nur die hier mitgelieferten Skills sind namentlich festgelegt: `figma-full-cycle`, `figma-feature-spec`,
-  `import-figma-assets`, `swiftui-adaptive-layout`, `figma-design-compare`, `swiftui-adaptivity-check` und optional `device-usage`.
+  `import-figma-assets`, `swiftui-adaptive-layout`, `swiftui-compact-layout`, `figma-design-compare`, `swiftui-adaptivity-check` und optional `device-usage`.
   Die mitgelieferten Identitäten werden zu ihren tatsächlich registrierten Namen aufgelöst, einschließlich Plugin-Namespaces.
 - **Nur für Prüfungen auf physischen iPhones:** macOS, ein gekoppeltes physisches iPhone, Xcode mit
   Device Hub und ein kompatibles Desktop-Tool für Computer Use für autonome GUI-Aktionen. Befolge die
@@ -142,7 +143,7 @@ cd figma-full-cycle
 ./install.sh
 ```
 
-`install.sh` legt für alle sieben Skills Symlinks in `~/.claude/skills` an — dadurch aktualisiert `git pull` sie direkt.
+`install.sh` legt für alle acht Skills Symlinks in `~/.claude/skills` an — dadurch aktualisiert `git pull` sie direkt.
 
 ```bash
 ./install.sh --target ~/.codex/skills   # Codex
@@ -154,8 +155,8 @@ cd figma-full-cycle
 ./install.sh --uninstall                # die hiermit installierten Skills entfernen
 ```
 
-`--skill` kann mehrfach angegeben werden. `figma-full-cycle` installiert auch fünf Begleiter:
-`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`,
+`--skill` kann mehrfach angegeben werden. `figma-full-cycle` installiert auch sechs Begleiter:
+`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`, `swiftui-compact-layout`,
 `figma-design-compare`, `swiftui-adaptivity-check`.
 Device Usage bleibt optional. Vollständiger Zyklus und visuelle Validatoren installieren auch
 `_figma-full-cycle-shared/` (ohne `SKILL.md`). Spezifikation und visuelle Validatoren brauchen
@@ -164,6 +165,7 @@ Device Usage bleibt optional. Vollständiger Zyklus und visuelle Validatoren ins
 
 ```bash
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptive-layout
+./install.sh --target ~/.codex/skills --copy --skill swiftui-compact-layout
 ./install.sh --target ~/.codex/skills --copy --skill figma-design-compare
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptivity-check
 ```
@@ -206,6 +208,14 @@ Setze <FEATURE> fort, start: stage 5
 Du kannst Anfragen in deiner Sprache stellen; erzeugte Projektdokumente folgen dieser Sprache.
 Eine lokalisierte README findest du über die Sprachlinks oben.
 
+### SwiftUI Compact Layout
+
+```text
+Passe mit $swiftui-compact-layout diese Aboansicht für das iPhone SE ohne Scrollen an.
+```
+
+In den Stufen 3 und 6 prüft dieser Skill bei Platzmangel auf Ansichten ohne Scrollen die optischen Abstände, Zeilenumbrüche und Höhe der einzelnen Blöcke. Eine reine Analyse anhand von Screenshots ist ebenfalls möglich.
+
 ### Eigenständige visuelle Prüfungen
 
 ```text
@@ -246,6 +256,7 @@ skills/
 │   ├── scripts/                     # ui_plan.py, manifest.py und Tests
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
+├── swiftui-compact-layout/         # standalone compact layout, probes and measurements
 ├── swiftui-adaptive-layout/        # portable layout and pager rules
 │   ├── SKILL.md
 │   └── references/layout-rules.md
@@ -256,7 +267,7 @@ skills/
 └── device-usage/                    # optionales physisches iPhone / Device Hub
 ```
 
-### Die fünf Skripte
+### Skripte zur Pipeline-Prüfung
 
 Alle CLIs arbeiten rein lesend und nur mit der Standardbibliothek — der Skill ruft sie auf, damit das Modell keine Rohdatenmengen verarbeiten muss:
 

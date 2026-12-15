@@ -6,6 +6,15 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## 1.3.0 — 2026-12-15
+
+### Added
+
+- Standalone `swiftui-compact-layout` for short SwiftUI screens, with optical spacing,
+  height measurements, optional read-only tools and a debug text probe. The full cycle
+  uses it for non-scrolling overflow in stages 3 and 6 and rechecks affected evidence.
+  Install it alone with `./install.sh --skill swiftui-compact-layout` or with the full cycle.
+
 ## [1.2.1] — 2026-12-11
 
 ### Added

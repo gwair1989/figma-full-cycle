@@ -11,7 +11,7 @@ Claude Code وCodex. أعطها رابط الإطار الرئيسي لميزة 
 
 [![الترخيص: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![التكامل المستمر](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
-![المهارات: 7](https://img.shields.io/badge/skills-7-blue)
+![المهارات: 8](https://img.shields.io/badge/skills-8-blue)
 ![اعتماديات وقت التشغيل: لا توجد](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![واجهة المستخدم المستهدفة: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
 
@@ -23,10 +23,10 @@ Claude Code وCodex. أعطها رابط الإطار الرئيسي لميزة 
 
 ---
 
-## إضافة واحدة، وسبع نقاط دخول
+## إضافة واحدة، وثماني نقاط دخول
 
 هذا المستودع مجموعة مهارات قابلة لإعادة الاستخدام وإضافة Codex قابلة للتوزيع في آن واحد.
-يتيح تثبيت الإضافة مسارات العمل السبعة جميعها؛ واستدعاء أحدها لا يبدأ المسارات الأخرى.
+يتيح تثبيت الإضافة مسارات العمل الثمانية جميعها؛ واستدعاء أحدها لا يبدأ المسارات الأخرى.
 
 | المهارة | تُستخدم بصورة مستقلة من أجل |
 |---|---|
@@ -34,11 +34,12 @@ Claude Code وCodex. أعطها رابط الإطار الرئيسي لميزة 
 | `figma-feature-spec` | كتابة مواصفات ميزة دون تنفيذ التطبيق |
 | `import-figma-assets` | استيراد الرسومات إلى كتالوج أصول Xcode |
 | `swiftui-adaptive-layout` | تنفيذ ومراجعة تخطيطات SwiftUI المتكيفة وعارض الصفحات دون Figma |
+| `swiftui-compact-layout` | تكييف شاشة SwiftUI مع iPhone SE دون تمرير. تعمل من مجلد مستقل |
 | `figma-design-compare` | مقارنة الشاشات الحالية بتصميم Figma مثبّت كمرجع |
 | `swiftui-adaptivity-check` | فحص التكوينات المدعومة، باستخدام Figma أو بدونه |
 | `device-usage` | اختبار iPhone فعلي عبر Device Hub، دون Figma أو خط معالجة |
 
-هذا هو المستودع المرجعي للمهارات السبع جميعها. أصبحت أعمال تطوير Device Usage ومشكلاته وإصداراته
+هذا هو المستودع المرجعي للمهارات الثماني جميعها. أصبحت أعمال تطوير Device Usage ومشكلاته وإصداراته
 هنا؛ وقد أُزيل المستودع المستقل السابق. ولا يزال بإمكانك تثبيت
 `device-usage` واستدعاؤها بمفردها.
 
@@ -98,7 +99,7 @@ Device Hub هو القناة الأساسية لمسار العمل على ال�
   و`app-architecture` و`visual-comparison` و`code-review` و… تُكتشف بالطريقة نفسها مهارات
   المورّدين التي تغيّرت أسماؤها أو تنتمي إلى نطاق أسماء أو تحمل بادئة إضافة أو تكون جديدة تمامًا؛ وأي دور
   لا يجد ما يناسبه يعود إلى مسار موثّق. وحدها المهارات المرفقة هنا محددة بالاسم: `figma-full-cycle` و`figma-feature-spec`
-  و`import-figma-assets` و`swiftui-adaptive-layout`, `figma-design-compare` و`swiftui-adaptivity-check`، و`device-usage` الاختيارية. تُطابق هويات المهارات المرفقة
+  و`import-figma-assets` و`swiftui-adaptive-layout`, `swiftui-compact-layout`, `figma-design-compare` و`swiftui-adaptivity-check`، و`device-usage` الاختيارية. تُطابق هويات المهارات المرفقة
   مع أسمائها المسجّلة الفعلية، بما في ذلك نطاقات أسماء الإضافات.
 - **لفحوص iPhone الفعلي فقط:** macOS، وجهاز iPhone فعلي مقترن، وXcode مع Device Hub،
   وأداة Computer Use متوافقة لسطح المكتب لتنفيذ إجراءات الواجهة الرسومية ذاتيًا. اتبع فحوص القدرات
@@ -138,7 +139,7 @@ cd figma-full-cycle
 ./install.sh
 ```
 
-ينشئ `install.sh` روابط رمزية للمهارات السبع جميعها داخل `~/.claude/skills` — لذا يحدّثها `git pull` في موضعها.
+ينشئ `install.sh` روابط رمزية للمهارات الثماني جميعها داخل `~/.claude/skills` — لذا يحدّثها `git pull` في موضعها.
 
 ```bash
 ./install.sh --target ~/.codex/skills   # Codex
@@ -150,8 +151,8 @@ cd figma-full-cycle
 ./install.sh --uninstall                # إزالة ما ثبّته البرنامج النصي
 ```
 
-يمكن تكرار `--skill`. يثبّت `figma-full-cycle` المهارات الخمس المرافقة التالية أيضًا:
-`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`,
+يمكن تكرار `--skill`. يثبّت `figma-full-cycle` المهارات الست المرافقة التالية أيضًا:
+`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`, `swiftui-compact-layout`,
 `figma-design-compare`, `swiftui-adaptivity-check`.
 تبقى `device-usage` اختيارية. تثبّت الدورة الكاملة والفحوص المرئية الموارد المشتركة
 `_figma-full-cycle-shared/` أيضًا (دون `SKILL.md`). تعتمد المواصفات والفحوص المرئية على
@@ -160,6 +161,7 @@ cd figma-full-cycle
 
 ```bash
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptive-layout
+./install.sh --target ~/.codex/skills --copy --skill swiftui-compact-layout
 ./install.sh --target ~/.codex/skills --copy --skill figma-design-compare
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptivity-check
 ```
@@ -200,6 +202,14 @@ cd figma-full-cycle
 يمكنك تقديم الطلبات بلغتك؛ وتتبع مستندات المشروع المُنشأة تلك اللغة.
 استخدم روابط اللغات أعلاه للاطلاع على README مترجم.
 
+### SwiftUI Compact Layout
+
+```text
+استخدم $swiftui-compact-layout لتكييف شاشة الاشتراك مع iPhone SE دون تمرير ومقارنة النتيجة بالأصل.
+```
+
+في المرحلتين 3 و6، إذا تجاوز المحتوى حدود شاشة يفترض عرضها دون تمرير، تفحص هذه المهارة المسافات البصرية والتفاف النص والارتفاع الذي يمكن توفيره في كل جزء. يمكن أيضًا مراجعة لقطات الشاشة وحدها دون تعديل الشيفرة.
+
 ### الفحوص البصرية المستقلة
 
 ```text
@@ -238,6 +248,7 @@ skills/
 │   ├── scripts/                     # ui_plan.py وmanifest.py والاختبارات
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
+├── swiftui-compact-layout/         # standalone compact layout, probes and measurements
 ├── swiftui-adaptive-layout/        # portable layout and pager rules
 │   ├── SKILL.md
 │   └── references/layout-rules.md
@@ -248,7 +259,7 @@ skills/
 └── device-usage/                    # iPhone فعلي / Device Hub، اختياري
 ```
 
-### البرامج النصية الخمسة
+### برامج التحقق من سير العمل
 
 كلها أدوات سطر أوامر للقراءة فقط، ولا تعتمد إلا على المكتبة القياسية — تستدعيها المهارة كي لا يضطر النموذج إلى استيعاب البيانات الخام:
 

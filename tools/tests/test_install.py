@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = {"figma-full-cycle", "figma-feature-spec", "import-figma-assets", "device-usage",
-          "figma-design-compare", "swiftui-adaptivity-check", "swiftui-adaptive-layout"}
+          "figma-design-compare", "swiftui-adaptivity-check", "swiftui-adaptive-layout", "swiftui-compact-layout"}
 SHARED = "_figma-full-cycle-shared"
 CONSUMERS = {"figma-full-cycle", "figma-design-compare", "swiftui-adaptivity-check"}
 LAYOUT = "swiftui-adaptive-layout"
@@ -32,7 +32,7 @@ class InstallTests(unittest.TestCase):
         return ({entry.name for entry in self.target.iterdir() if (entry / "SKILL.md").is_file()}
                 if self.target.exists() else set())
 
-    def test_default_installs_all_seven_entry_points_and_one_shared_resource_directory(self):
+    def test_default_installs_all_eight_entry_points_and_one_shared_resource_directory(self):
         result = self.run_install()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.installed(), SKILLS)
@@ -104,21 +104,45 @@ class InstallTests(unittest.TestCase):
                     self.assertEqual(command.returncode, 0, command.stderr)
 
     def test_copied_layout_skill_works_without_checkout_or_plugin_resources(self):
+        self.check_portable_skill(LAYOUT, "references/layout-rules.md")
+
+    def test_copied_compact_skill_runs_without_checkout_or_plugin_resources(self):
+        skill = self.check_portable_skill("swiftui-compact-layout", "references/measurement.md")
+        result = subprocess.run(
+            [sys.executable, str(skill / "scripts/height_budget.py"),
+             "--before", "22.5", "195", "393", "417", "541", "601", "655",
+             "--after", "60.5", "242", "392", "404", "507", "567", "615"],
+            cwd=self.temp.name, text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("released_pt=87 gained_pt=9 net_saved_pt=78", result.stdout)
+
+    def test_incomplete_compact_install_does_not_partially_install_full_cycle(self):
+        existing = self.target / "swiftui-compact-layout"
+        existing.mkdir(parents=True)
+        (existing / "SKILL.md").write_text("existing standalone version")
+        result = self.run_install("--skill", "figma-full-cycle")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("swiftui-compact-layout", result.stderr)
+        self.assertEqual(list(self.target.iterdir()), [existing])
+        self.assertEqual((existing / "SKILL.md").read_text(), "existing standalone version")
+
+    def check_portable_skill(self, name, reference):
         source = Path(self.temp.name) / "standalone source"
         source.mkdir()
         shutil.copyfile(ROOT / "install.sh", source / "install.sh")
-        shutil.copytree(ROOT / "skills" / LAYOUT, source / "skills" / LAYOUT)
+        shutil.copytree(ROOT / "skills" / name, source / "skills" / name)
         result = subprocess.run(
             ["bash", str(source / "install.sh"), "--copy", "--target", str(self.target),
-             "--skill", LAYOUT], text=True, capture_output=True,
+             "--skill", name], text=True, capture_output=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         shutil.rmtree(source)
-        self.assertEqual({entry.name for entry in self.target.iterdir()}, {LAYOUT})
-        skill = self.target / LAYOUT
+        self.assertEqual({entry.name for entry in self.target.iterdir()}, {name})
+        skill = self.target / name
         self.assertFalse(any(entry.is_symlink() for entry in skill.rglob("*")))
         self.assertTrue((skill / "agents/openai.yaml").is_file())
-        self.assertTrue((skill / "references/layout-rules.md").is_file())
+        self.assertTrue((skill / reference).is_file())
         for doc in skill.rglob("*.md"):
             for link in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", doc.read_text()):
                 if link.startswith(("http:", "https:", "mailto:", "#")) or any(
@@ -127,6 +151,7 @@ class InstallTests(unittest.TestCase):
                 resolved = (doc.parent / link.split("#", 1)[0]).resolve()
                 self.assertTrue(resolved.is_file(), "{}: {}".format(doc, link))
                 resolved.relative_to(skill.resolve())
+        return skill
 
     def test_missing_layout_rules_fail_before_installing_a_consumer(self):
         source = Path(self.temp.name) / "incomplete layout source"
@@ -155,6 +180,8 @@ class InstallTests(unittest.TestCase):
             skill = isolated / "skills" / name
             skill.mkdir()
             (skill / "SKILL.md").write_text("---\nname: {}\n---\n".format(name))
+        shutil.copytree(ROOT / "skills" / "swiftui-compact-layout",
+                        isolated / "skills" / "swiftui-compact-layout")
         rules = isolated / "skills" / LAYOUT / "references" / "layout-rules.md"
         rules.parent.mkdir()
         rules.write_text("# Layout rules\n")

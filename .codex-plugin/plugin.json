@@ -1,7 +1,7 @@
 {
   "name": "figma-full-cycle",
-  "version": "1.2.1",
-  "description": "Seven separately invocable skills for Figma implementation, specifications, Xcode assets, adaptive SwiftUI layout, design comparison, adaptivity checks and physical iPhone testing.",
+  "version": "1.3.0",
+  "description": "Eight skills for Figma implementation, specifications, Xcode assets, adaptive SwiftUI layout, compact screens, design comparison, adaptivity checks and physical iPhone testing.",
   "author": { "name": "gwair1989", "url": "https://github.com/gwair1989" },
   "homepage": "https://github.com/gwair1989/figma-full-cycle",
   "repository": "https://github.com/gwair1989/figma-full-cycle",
@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "Figma Full Cycle",
     "shortDescription": "Figma workflows and Device Hub testing",
-    "longDescription": "Use the complete Figma pipeline or invoke specifications, asset import, adaptive SwiftUI layout, design comparison, adaptivity checks and physical iPhone testing separately. The layout skill works alone without Figma or pipeline resources. Device Hub uses the host's available desktop Computer Use tools.",
+    "longDescription": "Use the complete Figma pipeline or invoke specifications, asset import, adaptive SwiftUI layout, design comparison, adaptivity checks and physical iPhone testing separately. Both SwiftUI layout skills also work independently, including fitting screens on iPhone SE without scrolling. Device Hub uses the host's available desktop Computer Use tools.",
     "developerName": "gwair1989",
     "category": "Developer Tools",
     "defaultPrompt": [
@@ -18,6 +18,7 @@
       "Write a specification for this Figma parent frame.",
       "Import these Figma assets into the Xcode project.",
       "Implement this adaptive SwiftUI layout with flexible containers and a shared pager where appropriate.",
+      "Fit this SwiftUI screen on iPhone SE without scrolling and preserve the reference layout.",
       "Compare these implemented screens with their Figma design.",
       "Check SwiftUI adaptivity across supported devices without requiring Figma.",
       "Test the installed app on the connected iPhone through Device Hub."

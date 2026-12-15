@@ -45,7 +45,7 @@ The Python validator suites run locally. CI covers skill structure and relative 
 packaging, isolated installer behavior and the device evidence helper. `check.sh` runs all of them;
 Node.js 22+ is required for the helper tests, with no npm dependencies.
 
-This repository is the canonical development and release location for all seven skills, including
+This repository is the canonical development and release location for all eight skills, including
 `device-usage`. Submit fixes, issues and pull requests here; the original `gwair1989/device-usage`
 repository was removed after consolidation. There is no separate upstream to synchronize with.
 

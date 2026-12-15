@@ -18,6 +18,21 @@ shared-rule references, evidence paths, fallbacks and completion criteria.
 - Import the full required matrix, report, reviewed evidence, measurements, actual mechanical
   markers or fallback reasons, and translation readiness.
 
+## Compact layout handoff
+
+For a requested compact variant or a confirmed non-scrolling overflow, resolve
+`compact-layout` to bundled [swiftui-compact-layout](../../../swiftui-compact-layout/SKILL.md)
+by its exact registered name. Add the binding on resume if absent. Pass the affected state,
+safe-area and design constraints, evidence paths, prior decisions and existing fix scope.
+Keep report-only work read-only. Skip this handoff for intentional scrolling or a passing fit.
+
+Have one owner perform the fix. The validator returns the failing cases to the orchestrator
+and does not start a second fix. If the companion is unavailable or a required decision is
+open, keep the affected fix pending. Reconcile approved changes with the UI Plan and build
+evidence. Recheck affected cases for each changed consumer,
+including reference comparison, adaptivity and any requested physical checks. Resume the
+existing matrix with fresh evidence. The compact result cannot close the matrix by itself.
+
 ## Gate
 
 The companion's completion criteria must pass for every required row. Record its report and gate

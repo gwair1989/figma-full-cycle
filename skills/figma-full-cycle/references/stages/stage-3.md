@@ -22,6 +22,9 @@ Per area:
 - **Accessibility** — only on an explicit requirement.
 - **Colors** — the resolved Colors contract and rules COL-01…COL-09: the view references a semantic token, never a palette entry or an inline literal in any form, and a value with no token is a question, not an improvisation.
 - **Layout** — the resolved Layout contract and rules LAY-01…LAY-13: native flexible layout, no fixed reference canvas/global scale, no static offset layout, no screen-sized rounded mask, and no overflow artwork sizing the root stack, however the design-to-code output arrives.
+  For a requested compact variant or confirmed overflow on a screen intended to fit without
+  scrolling, use [the compact layout handoff](stage-6.md#compact-layout-handoff) now.
+  Preserve stage 3 gates and supply resulting captures to stages 5 and 6.
 - **Text entry** — implement the planned
   [keyboard dismissal](../../../swiftui-adaptive-layout/references/layout-rules.md#keyboard-dismissal)
   here, including in `ui-first`.

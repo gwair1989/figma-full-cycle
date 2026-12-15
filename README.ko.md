@@ -12,7 +12,7 @@
 
 [![라이선스: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
-![스킬: 7](https://img.shields.io/badge/skills-7-blue)
+![스킬: 8](https://img.shields.io/badge/skills-8-blue)
 ![런타임 의존성: 없음](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![대상 UI: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
 
@@ -24,10 +24,10 @@
 
 ---
 
-## 플러그인 하나, 일곱 가지 진입점
+## 플러그인 하나, 여덟 가지 진입점
 
 이 저장소는 재사용 가능한 스킬 모음이자 배포 가능한 Codex 플러그인입니다.
-플러그인을 설치하면 일곱 워크플로를 모두 사용할 수 있으며, 하나를 호출해도 다른 워크플로가 시작되지는 않습니다.
+플러그인을 설치하면 여덟 워크플로를 모두 사용할 수 있으며, 하나를 호출해도 다른 워크플로가 시작되지는 않습니다.
 
 | 스킬 | 독립적으로 사용할 수 있는 작업 |
 |---|---|
@@ -35,11 +35,12 @@
 | `figma-feature-spec` | 앱을 구현하지 않고 기능 명세 작성 |
 | `import-figma-assets` | 그래픽 리소스를 Xcode 에셋 카탈로그로 가져오기 |
 | `swiftui-adaptive-layout` | Figma 없이 적응형 SwiftUI 레이아웃과 페이저 구현 및 검토 |
+| `swiftui-compact-layout` | iPhone SE에서 스크롤 없이 SwiftUI 화면을 맞춥니다. 자체 폴더만으로 사용 가능합니다 |
 | `figma-design-compare` | 기존 화면을 고정된 Figma 디자인과 비교 |
 | `swiftui-adaptivity-check` | Figma 사용 여부와 관계없이 지원 구성 확인 |
 | `device-usage` | Figma나 파이프라인 없이 Device Hub를 통해 실제 iPhone 테스트 |
 
-이곳은 일곱 스킬 모두의 공식 기준 저장소입니다. Device Usage의 개발, 이슈, 릴리스도 이제
+이곳은 여덟 스킬 모두의 공식 기준 저장소입니다. Device Usage의 개발, 이슈, 릴리스도 이제
 이곳에서 관리하며, 기존 독립 저장소는 삭제되었습니다. `device-usage`는 계속 단독으로
 설치하고 호출할 수 있습니다.
 
@@ -100,7 +101,7 @@
   네임스페이스 또는 플러그인 접두사가 붙었거나, 공급업체가 새로 출시한 스킬도 같은 방식으로
   발견합니다. 일치하는 항목을 찾지 못한 역할은 문서화된 대체 경로를 사용합니다.
   이름이 고정된 것은 이 저장소에 포함된 `figma-full-cycle`, `figma-feature-spec`,
-  `import-figma-assets`, `swiftui-adaptive-layout`, `figma-design-compare`, `swiftui-adaptivity-check`와 선택 사항인
+  `import-figma-assets`, `swiftui-adaptive-layout`, `swiftui-compact-layout`, `figma-design-compare`, `swiftui-adaptivity-check`와 선택 사항인
   `device-usage`뿐입니다. 포함된 스킬의 식별자는 플러그인 네임스페이스를 포함한 실제 등록
   이름으로 해석됩니다.
 - **실제 iPhone 검사에만 필요한 항목:** macOS, 페어링된 실제 iPhone, Device Hub가 포함된 Xcode,
@@ -140,7 +141,7 @@ cd figma-full-cycle
 ./install.sh
 ```
 
-`install.sh`는 일곱 스킬 모두를 `~/.claude/skills`에 심볼릭 링크로 연결하므로,
+`install.sh`는 여덟 스킬 모두를 `~/.claude/skills`에 심볼릭 링크로 연결하므로,
 `git pull`을 실행하면 설치된 스킬도 바로 업데이트됩니다.
 
 ```bash
@@ -153,8 +154,8 @@ cd figma-full-cycle
 ./install.sh --uninstall                # 이 스크립트가 설치한 항목 제거
 ```
 
-`--skill`은 반복할 수 있습니다. `figma-full-cycle`은 다음 다섯 보조 스킬도 설치합니다:
-`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`,
+`--skill`은 반복할 수 있습니다. `figma-full-cycle`은 다음 여섯 보조 스킬도 설치합니다:
+`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`, `swiftui-compact-layout`,
 `figma-design-compare`, `swiftui-adaptivity-check`.
 `device-usage`는 선택 사항입니다. 전체 사이클과 시각적 검사 스킬은 공유 리소스
 `_figma-full-cycle-shared/`도 설치합니다(`SKILL.md` 없음). 명세와 시각적 검사 스킬은
@@ -163,6 +164,7 @@ cd figma-full-cycle
 
 ```bash
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptive-layout
+./install.sh --target ~/.codex/skills --copy --skill swiftui-compact-layout
 ./install.sh --target ~/.codex/skills --copy --skill figma-design-compare
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptivity-check
 ```
@@ -203,6 +205,14 @@ Device Hub에는 여전히 데스크톱 Computer Use가 필요합니다.
 자신의 언어로 요청할 수 있으며, 생성되는 프로젝트 문서도 그 언어를 따릅니다.
 현지화된 README는 위의 언어 링크에서 확인하세요.
 
+### SwiftUI Compact Layout
+
+```text
+$swiftui-compact-layout 스킬로 구독 화면이 iPhone SE에서 스크롤 없이 보이도록 조정하고 전후를 비교해 주세요.
+```
+
+3단계와 6단계에서 스크롤 없이 표시해야 하는 화면이 넘치면 시각적 간격, 줄바꿈, 각 영역에서 확보할 수 있는 높이를 분석합니다. 코드 수정 없이 스크린샷만 검토할 수도 있습니다.
+
 ### 독립형 시각적 검사
 
 ```text
@@ -242,6 +252,7 @@ skills/
 │   ├── scripts/                     # ui_plan.py, manifest.py 및 테스트
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
+├── swiftui-compact-layout/         # standalone compact layout, probes and measurements
 ├── swiftui-adaptive-layout/        # portable layout and pager rules
 │   ├── SKILL.md
 │   └── references/layout-rules.md
@@ -252,7 +263,7 @@ skills/
 └── device-usage/                    # 선택 사항인 실제 iPhone / Device Hub
 ```
 
-### 다섯 가지 스크립트
+### 파이프라인 검증 스크립트
 
 모두 읽기 전용이며 표준 라이브러리만 사용하는 CLI입니다. 스킬이 이를 호출하므로 모델이 원시 데이터를
 대량으로 직접 처리할 필요가 없습니다.

@@ -73,6 +73,10 @@ Unknown support boundaries are a coverage question; one reference device cannot 
    relations on smallest/largest targets and the system-owned root shape, including oversized
    decoration, under shared rules. For screens intended to fit without scrolling, verify that
    all required content and controls are visible together on the smallest supported device.
+   For a confirmed non-scrolling overflow, return the affected state, measurements and
+   evidence to the pipeline for its compact layout handoff. Standalone, when fixes are
+   authorized and `swiftui-compact-layout` is available, use it for that case and recheck
+   affected rows. Otherwise follow the linked vertical overflow rule within existing scope.
 5. For pending translations use sanctioned pseudolocales/fixtures or retain pending coverage/an
    approved waiver under project policy. Do not manufacture translations. Track source-layout
    success separately from translation readiness.

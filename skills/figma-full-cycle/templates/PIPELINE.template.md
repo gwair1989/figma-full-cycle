@@ -24,6 +24,7 @@
 | `feature-spec` | `figma-feature-spec` | `skill / repo-internal` | pinned | `ready` | 1 |
 | `asset-import` | `import-figma-assets` | `skill / repo-internal` | pinned | `ready` | 2 |
 | `adaptive-layout` | `swiftui-adaptive-layout` | `skill / repo-internal` | pinned | `ready` | 1 (paging), 3–6, 8 |
+| `compact-layout` | `swiftui-compact-layout` | `skill / repo-internal` | pinned | `ready` | 3, 6 (when needed) |
 | `strings-inspection` | `<shared-root>/scripts/localization_context.py` | `script / repo-internal` | pinned | `ready` | preflight, 3, 8 |
 | `ui-plan-validation` | `scripts/ui_plan.py` | `script / repo-internal` | pinned | `ready` | 1, 3, 7 |
 | `layout-color-guard` | `<project guard / shared ui_guard.py>` | `script / <project / repo-internal>` | | `todo` | 3, 8 |

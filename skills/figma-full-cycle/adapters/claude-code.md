@@ -45,6 +45,7 @@ Roles come from `../references/capability-discovery.md`. Only the pinned rows ar
 | 4 | `view-refactor` | `swiftui-view-refactor` | skip the conditional stage, record why |
 | 5 | `visual-comparison` | bundled `figma-design-compare`, exact registered name | missing companion is a blocker; its internal reviewer fallback remains available |
 | 6 | `adaptivity-check` | bundled `swiftui-adaptivity-check`, exact registered name | missing companion is a blocker |
+| 3, 6 | `compact-layout` | bundled `swiftui-compact-layout`, exact registered name | required for compact fixes only |
 | 7 | `test-authoring` | `pfw-testing` | the project's test conventions |
 | 8 | `code-review` | `swift-code-reviewer-skill` | `/code-review`, else the built-in review path |
 | 0, 3, 5–8 | `build-run` | Apple Xcode MCP or XcodeBuildMCP | the project's own build commands |

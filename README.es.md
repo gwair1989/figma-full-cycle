@@ -12,7 +12,7 @@ aprobación, un commit por etapa y un manifiesto versionado como fuente de verda
 
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
-![Skills: 7](https://img.shields.io/badge/skills-7-blue)
+![Skills: 8](https://img.shields.io/badge/skills-8-blue)
 ![Dependencias de ejecución: ninguna](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![Interfaz de destino: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
 
@@ -25,10 +25,10 @@ aprobación, un commit por etapa y un manifiesto versionado como fuente de verda
 
 ---
 
-## Un plugin, siete puntos de entrada
+## Un plugin, ocho puntos de entrada
 
 Este repositorio es tanto una colección de skills reutilizables como un plugin distribuible de Codex.
-Instalar el plugin habilita los siete flujos de trabajo; invocar uno no inicia los demás.
+Instalar el plugin habilita los ocho flujos de trabajo; invocar uno no inicia los demás.
 
 | Skill | Uso independiente |
 |---|---|
@@ -36,11 +36,12 @@ Instalar el plugin habilita los siete flujos de trabajo; invocar uno no inicia l
 | `figma-feature-spec` | Redactar una especificación de funcionalidad sin implementar la aplicación |
 | `import-figma-assets` | Importar elementos gráficos a un catálogo de recursos de Xcode |
 | `swiftui-adaptive-layout` | Implementar y revisar interfaces SwiftUI adaptativas y pagers sin Figma |
+| `swiftui-compact-layout` | Adaptar una pantalla SwiftUI al iPhone SE sin desplazamiento. Funciona con su propia carpeta |
 | `figma-design-compare` | Comparar pantallas existentes con un diseño de Figma fijado como referencia |
 | `swiftui-adaptivity-check` | Verificar las configuraciones admitidas, con o sin Figma |
 | `device-usage` | Probar un iPhone físico mediante Device Hub, sin Figma ni pipeline |
 
-Este es el repositorio canónico de las siete skills. El desarrollo, las incidencias y las versiones
+Este es el repositorio canónico de las ocho skills. El desarrollo, las incidencias y las versiones
 de Device Usage se gestionan aquí; el antiguo repositorio independiente se ha eliminado. Aún puedes
 instalar e invocar `device-usage` por separado.
 
@@ -103,7 +104,7 @@ Dos propiedades hacen que esto sea viable en la práctica:
   renombradas, con namespace, con prefijo de plugin o de proveedores nuevos se detectan igual;
   cada rol sin coincidencias recurre a una alternativa documentada. Solo se fijan por nombre las
   incluidas aquí: `figma-full-cycle`, `figma-feature-spec`, `import-figma-assets`,
-  `figma-design-compare`, `swiftui-adaptivity-check` y la opcional `device-usage`. Sus identidades
+  `swiftui-adaptive-layout`, `swiftui-compact-layout`, `figma-design-compare`, `swiftui-adaptivity-check` y la opcional `device-usage`. Sus identidades
   se resuelven a los nombres registrados reales, incluidos los namespaces de plugins.
 - **Solo para pruebas en un iPhone físico:** macOS, un iPhone físico enlazado, Xcode con Device Hub
   y una herramienta compatible de Computer Use de escritorio para acciones autónomas en la interfaz.
@@ -145,7 +146,7 @@ cd figma-full-cycle
 ./install.sh
 ```
 
-`install.sh` crea enlaces simbólicos de las siete skills en `~/.claude/skills`, por lo que `git pull`
+`install.sh` crea enlaces simbólicos de las ocho skills en `~/.claude/skills`, por lo que `git pull`
 las actualiza directamente.
 
 ```bash
@@ -158,8 +159,8 @@ las actualiza directamente.
 ./install.sh --uninstall                # eliminar lo que instaló
 ```
 
-`--skill` se puede repetir. `figma-full-cycle` también instala cinco skills complementarias:
-`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`,
+`--skill` se puede repetir. `figma-full-cycle` también instala seis skills complementarias:
+`figma-feature-spec`, `import-figma-assets`, `swiftui-adaptive-layout`, `swiftui-compact-layout`,
 `figma-design-compare`, `swiftui-adaptivity-check`.
 Device Usage sigue siendo opcional. El ciclo completo y los validadores visuales también instalan
 `_figma-full-cycle-shared/` (sin `SKILL.md`). La especificación y los validadores dependen de
@@ -168,6 +169,7 @@ Device Usage sigue siendo opcional. El ciclo completo y los validadores visuales
 
 ```bash
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptive-layout
+./install.sh --target ~/.codex/skills --copy --skill swiftui-compact-layout
 ./install.sh --target ~/.codex/skills --copy --skill figma-design-compare
 ./install.sh --target ~/.codex/skills --copy --skill swiftui-adaptivity-check
 ```
@@ -211,6 +213,14 @@ Continúa <FEATURE>, start: stage 5
 Puedes hacer las solicitudes en tu idioma; los documentos generados en el proyecto siguen ese idioma.
 Usa los enlaces de idiomas de arriba para consultar un README localizado.
 
+### SwiftUI Compact Layout
+
+```text
+Usa $swiftui-compact-layout para adaptar esta pantalla de suscripción al iPhone SE sin desplazamiento.
+```
+
+En las etapas 3 y 6, si el contenido debe caber sin desplazamiento, esta skill analiza el espacio visual, los saltos de línea y la altura que puede liberar cada bloque. También puede revisar solo capturas sin modificar el código.
+
 ### Comprobaciones visuales independientes
 
 ```text
@@ -250,6 +260,7 @@ skills/
 │   ├── scripts/                     # ui_plan.py, manifest.py y pruebas
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
+├── swiftui-compact-layout/         # standalone compact layout, probes and measurements
 ├── swiftui-adaptive-layout/        # portable layout and pager rules
 │   ├── SKILL.md
 │   └── references/layout-rules.md
@@ -260,7 +271,7 @@ skills/
 └── device-usage/                    # iPhone físico / Device Hub, opcional
 ```
 
-### Los cinco scripts
+### Scripts de validación del pipeline
 
 Todos son CLI de solo lectura basadas únicamente en la biblioteca estándar; la skill los invoca
 para que el modelo no tenga que procesar grandes cantidades de datos sin filtrar:

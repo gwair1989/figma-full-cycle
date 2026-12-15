@@ -42,6 +42,7 @@ Roles come from `../references/capability-discovery.md`. Only the pinned identit
 | 4 | `view-refactor` | `build-ios-apps:swiftui-view-refactor` | skip the conditional stage, record why |
 | 5 | `visual-comparison` | bundled `figma-design-compare`, exact registered name | missing companion is a blocker; its internal reviewer fallback remains available |
 | 6 | `adaptivity-check` | bundled `swiftui-adaptivity-check`, exact registered name | missing companion is a blocker |
+| 3, 6 | `compact-layout` | bundled `swiftui-compact-layout`, exact registered name | required for compact fixes only |
 | 3, 7 | `app-architecture` | a discovered skill matching the documented or user-confirmed project architecture | implement the resolved architecture contract directly; unresolved → ask the user |
 | 7 | `test-authoring` | the stack's testing skill | the project's test conventions |
 | 8 | `code-review` | `swift-code-reviewer` | an available `gsd-code-review`, else a manual review pass |

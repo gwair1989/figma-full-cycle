@@ -1,0 +1,4 @@
+interface:
+  display_name: "SwiftUI Compact Layout"
+  short_description: "Fit SwiftUI screens on iPhone SE and other small displays"
+  default_prompt: "Use $swiftui-compact-layout to fit this SwiftUI screen on iPhone SE without scrolling, preserve the reference layout and show before and after evidence."
