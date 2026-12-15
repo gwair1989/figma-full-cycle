@@ -6,12 +6,17 @@ Use the height offered to the content after system and fixed chrome. Subtract an
 if the proposal still includes it. At the actual available width, compare minimum required
 content height with that offer, counting each spacer, inset and safe area once. Include
 protected text at its natural wrapped height. A hidden header and footer may be two symptoms
-of one centered, oversized stack.
+of one centered, oversized stack. Such a stack overflows evenly at both ends: twice the
+displacement of a top landmark from its reference position, relative to the safe area,
+estimates the shortfall. Report it as derived, not measured.
 
-Compare corresponding landmarks on same-state captures. Divide pixels by the capture's
-known pixels per point. Use distances between adjacent landmarks so screen translation
-cancels out. Measure the common visible span if endpoints are clipped. Never infer the full
-shortfall or exact SwiftUI frames from that span.
+Compare corresponding landmarks on same-state captures. Use distances between adjacent
+landmarks so screen translation cancels out. Measure the common visible span if endpoints
+are clipped. Never infer the full shortfall or exact SwiftUI frames from that span.
+
+Read landmarks from frames the running view reports when available: a UI hierarchy snapshot
+or accessibility frames give points directly. From a capture, divide pixels by its known
+pixels per point and state the precision (about ±1 pt by eye).
 
 Optional [height budget](../scripts/height_budget.py), Python 3 standard library, read-only.
 Pass matching, ordered vertical coordinates **in points**, top to bottom. Positive changes
@@ -61,6 +66,9 @@ artboard and a native render directly. No tool output is a pass criterion.
 Hold font, content and height constant. Test the width where a wrap disappears and the nearest
 permitted insets or icon gap. For top-aligned neighbors, the taller child sets the row height.
 A 44 → 27 pt text change beside a 40 pt icon wins just 4 pt. Equal-height plan cards can win
-zero if the other plan still dominates. Re-measure the parent after each candidate. Avoid
+zero if the other plan still dominates. Re-measure the parent after each candidate: pass the
+density values as parameters and render every candidate at the failing size in one preview
+or debug host, so one build measures them all. When only device builds can measure, measure
+the combined change once and label per-change savings as estimates. Avoid
 adding savings from alternatives that remove the same line. Keep intentional reserves that
 prevent the primary action jumping as data loads.

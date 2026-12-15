@@ -47,10 +47,14 @@ Select the layout by available space and actual content.
   Compare existing spacing tokens, card insets, title and secondary styles, then paired
   button typography and padding. Apply only useful changes. Give spare height back to the
   visual focal point up to its intended size. Preserve meaningful grouping and touch regions.
-- **Interactive:** if regular flexibility is exhausted and a design choice is unresolved,
-  show the affected capture or path, deficit, recommendation and viable trade-offs together.
-  Ask once for the missing decision. **Auto:** proceed within the brief and approved project
-  choices, including a requested compact variant. Reuse prior decisions in either mode.
+- Run **Auto** when the brief, the caller or an approved project decision asks for a compact
+  variant or names this skill for the fix; otherwise run **Interactive**. Interactive: if
+  regular flexibility is exhausted and a design choice is unresolved, show the affected
+  capture or path, deficit, recommendation and viable trade-offs together. Ask once for the
+  missing decision. Auto: proceed within the brief and approved project choices.
+- A prior decision covers elements of the same role. A value carried to an element of another
+  kind (a plan card's inset applied to a plan row) is a new choice: in Interactive put it in
+  the one question; in Auto apply it and return it, with its saving, for confirmation.
   Changing required copy, removing content, adding scroll, or changing the design system
   beyond that scope requires a product decision. Never silently shrink body text, clip,
   globally scale the view, hardcode device checks or use screen offsets to conceal overflow.

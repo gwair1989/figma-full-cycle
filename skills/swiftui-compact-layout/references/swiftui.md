@@ -50,11 +50,16 @@ project's supported layout mechanism. Keep interactive state outside variant bra
   advertise the slot's minimum as its ideal height when the component can actually compress
   that far. A fixed frame at that height would prevent regrowth. Check the component's
   real response to proposals. A spacer or nested fixed frame can consume the recovered room.
+  Trim an asset's transparent margins as a fraction of its rendered height: a fixed trim
+  measured at full size cuts into the neighbouring gaps when the artwork shrinks.
 - Keep the header, footer and main content inside the safe area. Backgrounds can extend
   independently. Check badges and shadows at their drawn bounds. An overlay can extend
   beyond the space its parent reserved.
 - Test the regular/compact transition just above and below the measured boundary, varying
-  width and height independently. Verify the regular view wins when artwork alone can yield.
+  width and height independently. The boundary is the regular variant's minimum height: the
+  failing available height plus its shortfall. Probe it in a fixed-size preview a few points
+  either side, then on the nearest supported device on each side; name both in the report.
+  Verify the regular view wins when artwork alone can yield.
   Recheck on native targets and with relevant translations, storefront prices and loading
   states. Preserve the chosen plan and keep the primary action stable through transitions.
   If supported accessibility sizes need a different flow, follow its approved requirements.

@@ -6,6 +6,16 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- `swiftui-compact-layout`, from its first run on a second paywall: it states when to run Auto
+  or Interactive, and returns a value carried from one element kind to another (a plan card's
+  inset on a plan row) for confirmation. Measurement reads landmarks from reported frames when
+  available, derives the shortfall of a centered stack from one end, and measures density
+  candidates in one fixed-size preview, labelling per-change savings as estimates when only
+  the combined change is measured. Transparent asset margins are trimmed in proportion to the
+  rendered height, and the fit boundary is located and probed on both sides.
+
 ## 1.3.0 — 2026-12-15
 
 ### Added
