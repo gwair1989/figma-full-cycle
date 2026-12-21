@@ -4,9 +4,9 @@
 
 ## Role binding
 
-`asset-import` (pinned `import-figma-assets`) against the node-id inventory from the spec and the resolved Images contract line.
+`asset-import` (pinned `import-figma-assets`) against the stage 1 node-ID inventory recorded in the manifest and UI Plan, and the resolved Images contract line.
 
-- Accessibility-specific image variants and labels obey the Accessibility contract and are not created under `no-add`.
+- Create accessibility-specific image variants or labels only for the corresponding enabled adaptation. UI-test identifiers require neither.
 - Check SVG exports for a baked-in frame background (rect or gradient backdrop) — cut it before the imageset.
 
 ## Fallback

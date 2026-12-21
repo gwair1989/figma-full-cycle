@@ -1,12 +1,10 @@
 # Failure catalog
 
-The mistakes this pipeline actually makes, grouped by where they happen. `SKILL.md` keeps only the dozen that are cheapest to state and most expensive to hit; everything else lives here.
-
 **Read a group, not the file.** Each group belongs to a stage or an area — read it when you enter that stage, or when a gate in that area comes back dirty and you need to know what the usual cause is. There is no reason to load all of it at preflight.
 
 ## Preflight, discovery and roles
 
-- Creating the worktree before validating the input → a junk branch from a broken link.
+- Creating a branch or worktree before validating the input can leave unused Git state.
 - Calling a skill by the name written in this repository without checking the run's catalog: it may be absent, renamed, namespaced, plugin-prefixed, or replaced by a newer vendor skill.
 - Declaring a role `blocked` because the example name is missing, while a differently named candidate in the catalog covers the same capability.
 - Starting the Figma reads without the auth probe, then reading a permission error as a broken node id.
@@ -48,7 +46,7 @@ Rules and the detailed failure catalog: [`colors-contract.md`](../../_figma-full
 ## Contract audit
 
 - Resolving a contract area from the first project document found while a second, more specialized one states the opposite; that is a `conflict` to ask about, not a preference to exercise.
-- Reading a sub-skill's generic "add Accessibility/WCAG" recommendation as permission to widen Accessibility scope while the baseline is `no-add`.
+- Treating permission to add UI-test identifiers as permission to enable accessibility adaptations, or requiring VoiceOver to use identifiers.
 
 ## Strings
 
@@ -70,7 +68,7 @@ Workflow and helper usage: [`strings-workflow.md`](../../_figma-full-cycle-share
 - The whole `.env` copied into the worktree → secrets multiplied.
 - Merging or deleting the worktree without asking the user.
 - A new session starting over instead of resume + reconcile with git.
-- Squashing several stages into one commit — resume by subject will not find them.
+- Using a commit subject as the sole evidence for a completed stage.
 - Everything inline in the main thread → context runs out before stage 5; heavy reading belongs in a subagent.
 - Interrupting the user with every question as it appears → accumulate until the end of the stage; only blockers go out immediately.
 - Asking something already answered in README / AGENTS.md / the spec / the log.

@@ -7,8 +7,7 @@
 `figma-full-cycle`은 Claude Code와 Codex를 위한 오케스트레이터
 [Agent Skill](https://code.claude.com/docs/en/skills)입니다. Figma에서 기능의 상위 프레임 링크를
 제공하면 디자인부터 코드 병합까지의 전체 과정, 즉 명세, 에셋, UI, 디자인 차이, 적응성, 로직,
-리뷰를 진행합니다. 검증 관문이 있는 여덟 단계로 구성되며, 단계마다 한 번씩 커밋하고
-버전 관리되는 매니페스트를 기준 정보로 사용합니다.
+리뷰를 진행합니다. 검증 관문이 있는 여덟 단계로 구성되며, 버전 관리되는 매니페스트를 기준 정보로 사용합니다.
 
 [![라이선스: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
@@ -59,15 +58,15 @@
 | 에이전트가 정적 목업에 없는 제품 동작을 임의로 만들어 냄 | 모든 미확정 사항을 질문으로 기록하거나 명시적인 `TBD`로 표시하며, 알리지 않고 추측하지 않습니다 |
 | 에이전트가 프로젝트 자체의 문자열 / 타이포그래피 / 색상 규칙을 무시함 | Figma를 읽기 **전**, 그리고 어떤 수정도 하기 전에 규칙을 읽기 전용으로 점검합니다. 확정된 다섯 가지 계약 항목이 모든 단계의 통과 조건이 됩니다 |
 | 전체 현지화 카탈로그와 원시 MCP 페이로드가 컨텍스트 윈도우를 소진함 | 범위가 제한된 읽기 전용 도우미, 범위를 지정한 Figma 읽기, 하위 에이전트 위임, 상태에 저장하는 간결한 증거를 사용합니다 |
-| 리뷰할 수 없을 만큼 거대한 단일 커밋 | 한 단계 = 한 커밋이며, 각 커밋 전에 실제 명령으로 검증 관문을 통과했음을 증명합니다 |
+| 커밋은 언제 생성하나요? | `manual`(기본값), `confirm`, `per-stage` 중에서 선택합니다. [`git_commit_mode`](skills/figma-full-cycle/references/local-commits.md) |
 | 아무것도 실행하지 않고 “모두 통과했다”고 주장함 | 검증 관문에는 명령, 시간, 종료 코드, 산출물 경로라는 증거가 필요합니다 |
-| 디자인 구현 작업이 주 브랜치 작업 공간에 미커밋 변경 사항을 남김 | 기능은 전용 브랜치 + worktree에서 작업하며, 병합이 확인된 후에만 정리합니다 |
+| 작업은 어디서 진행하나요? | 기본 모드인 `auto`는 기존 작업을 같은 위치에서 재개합니다. 주 브랜치에 변경 사항이 없으면 새 기능용 브랜치를 만들고 병렬 작업에는 각각 별도 worktree를 사용합니다. [`git_workspace_mode`](skills/figma-full-cycle/references/workspace-selection.md) |
 
 ## 파이프라인
 
 | # | 단계 | 검증 관문(요약) |
 |---|---|---|
-| 0 | Worktree — 브랜치, 심볼릭 링크로 비밀 정보 연결, 빌드 기본값, 기준 빌드/테스트 | 기준 결과 기록, 매니페스트 생성 |
+| 0 | 작업 디렉터리와 브랜치 선택, 비밀 정보와 빌드 설정 확인, 기준 빌드 및 테스트 | 기준 결과 기록, 매니페스트 생성 |
 | 1 | 명세 + UI Plan — 화면, 내비게이션 맵, 에셋 목록, 문구 목록 | 명세와 `UI_PLAN.json`이 디스크에 존재, `ui_plan.py --phase ui` 통과, 진행을 막는 질문에 대한 답변 확보 |
 | 2 | 에셋 — node-id 목록을 기준으로 가져오기 | 빌드 성공, 모든 에셋의 존재 확인 |
 | 3 | UI 구현 + 프로젝트 아키텍처 골격 | 최신 UI Plan 증거, 문자열 검증 완료, 빌드 성공, 모든 화면/상태 완성 |
@@ -75,7 +74,7 @@
 | 5 | 디자인 차이 — 고정된 Figma 프레임과 화면별 비교 | 보고서가 디스크에 존재, 불일치 수정 및 재검사 완료 |
 | 6 | 적응성 — 작은/큰 화면, 라이트/다크 모드, 콘텐츠 크기, 로케일, 키보드 | 잘림이나 겹침 없음, 증거 저장 |
 | 7 | 비즈니스 로직 + 런타임 내비게이션 + 테스트 | `ui_plan.py --phase production` 통과, 테스트 통과, TBD 표시 |
-| 8 | 최종 리뷰 | 미해결 리뷰 지적 사항 없음, 사용자에게 노출되는 미처리 리터럴 없음, 정리된 체크포인트 커밋 완료 |
+| 8 | 최종 리뷰 | 미해결 리뷰 지적 사항 없음, 사용자에게 노출되는 미처리 리터럴 없음, 최종 검증 결과 기록 |
 
 실제 작업에서 이 과정을 지속할 수 있게 하는 특징은 두 가지입니다.
 
@@ -89,6 +88,7 @@
 - **에이전트:** Claude Code 또는 Codex. 어댑터가 각 기능을 구체적인 도구 이름에 매핑합니다.
 - 읽기 권한이 있는 **Figma MCP**, 그리고 단계 5까지 준비된 `FIGMA_ACCESS_TOKEN`.
 - **Python 3.9+** — 표준 라이브러리만 사용하므로 `pip install`로 설치할 항목이 없습니다.
+- 로컬과 CI에서 Xcode 작업을 실행하려면 **[Xcode 27.3](docs/research/xcode-27.md) 이상**이 필요합니다. 제공된 캡처와 문서는 Xcode를 설치하지 않고 검토할 수 있습니다.
 - **대상 프로젝트:** Xcode/SwiftUI 앱. 아키텍처는 프로젝트 문서 또는 사용자의 명시적인 결정에
   따릅니다. 문서가 없거나, 모호하거나, 서로 모순되면 → 사용자에게 질문합니다. 소스 코드와
   설치된 스킬을 근거로 아키텍처를 선택하지 않습니다. `ui-first` 모드에서도 구현 전에 결정과
@@ -242,14 +242,14 @@ $swiftui-adaptivity-check 스킬을 사용해 Figma 없이 지원 기기와 글�
 skills/
 ├── _figma-full-cycle-shared/         # 리소스만 포함, SKILL.md 없음
 │   ├── references/                  # Figma 데이터 수집, UI 계약, 검증 컨텍스트
-│   └── scripts/                     # screenshot_diff.py, ui_guard.py, localization_context.py
+│   └── scripts/                     # screenshot_diff.py, ui_guard.py, localization_context.py, xcode_version.py
 │       └── tests/                   # 스크린샷 및 UI 가드 테스트 모음
 ├── figma-full-cycle/
 │   ├── SKILL.md                     # 조율, 상태, 질문, 검증 관문
 │   ├── adapters/                    # Codex 및 Claude Code 기능 매핑
 │   ├── references/                  # 탐색, UI Plan, 주의할 점, 기기 통합
 │   │   └── stages/                  # 5/6은 보조 스킬 인계 어댑터
-│   ├── scripts/                     # ui_plan.py, manifest.py 및 테스트
+│   ├── scripts/                     # git_preflight.py, ui_plan.py, manifest.py 및 테스트
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
 ├── swiftui-compact-layout/         # standalone compact layout, probes and measurements
@@ -343,7 +343,7 @@ macOS에 기본 포함된 `sips`가 필요합니다. 파이프라인은 이미 `
   사용합니다. 매 커밋 전에 비밀 정보 검사를 실행하며, 값은 절대로 출력하지 않습니다.
 - **번역을 임의로 만들어 내지 않습니다.** 문서화된 프로젝트 정책 없이 원문 문구를 다른 로케일에
   일괄 적용하지 않습니다. 번역 준비 상태는 별도의 검증 관문입니다.
-- **병합은 사용자가 결정합니다.** 단계 8을 통과하면 PR을 만들 준비가 된 브랜치를 제공하며, 절대로 자동 병합하지 않습니다.
+- 8단계에서 최종 리뷰 결과를 기록합니다. 푸시, PR 생성, 병합은 각각 사용자의 승인을 거칩니다.
 
 ## 다른 에이전트로 이식하기
 

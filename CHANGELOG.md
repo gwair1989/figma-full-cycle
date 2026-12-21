@@ -6,8 +6,27 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-12-21
+
+### Added
+
+- Read-only checkout inspection and project-aware workspace and commit modes.
+- Resume checks for requirements, changed inputs, affected screens and verification records.
+- Xcode 27.3 preview variant selection, String Catalog guidance, test-plan checks and
+  Swift Testing support for approved XCUIAutomation routes.
+
+### Fixed
+
+- The bundled UI guard includes nonignored untracked Swift files before the first stage commit.
+  Missing palette inputs leave the corresponding color checks for review. An invalid catalog path fails the check.
+
 ### Changed
 
+- Xcode operations now require 27.3+ locally and on CI. The shared CLI probe also guards
+  String Catalog compilation. Supplied evidence and documentation remain usable offline.
+- The orchestrator loads stage 0 and resume separately. Pipeline records now distinguish
+  applied preview settings, display posture and test configurations. Prepared projects retain
+  their existing verification commands, UI routes, hardware policy and evidence records.
 - `swiftui-compact-layout`, from its first run on a second paywall: it states when to run Auto
   or Interactive, and returns a value carried from one element kind to another (a plan card's
   inset on a plan row) for confirmation. Measurement reads landmarks from reported frames when

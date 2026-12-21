@@ -40,7 +40,7 @@ class PackageTests(unittest.TestCase):
     def test_validation_helpers_have_one_canonical_copy(self):
         shared = ROOT / "skills" / "_figma-full-cycle-shared"
         self.assertFalse((shared / "SKILL.md").exists())
-        for helper in ("screenshot_diff.py", "ui_guard.py", "localization_context.py"):
+        for helper in ("screenshot_diff.py", "ui_guard.py", "localization_context.py", "xcode_version.py"):
             self.assertEqual(list((ROOT / "skills").rglob(helper)), [shared / "scripts" / helper])
 
 

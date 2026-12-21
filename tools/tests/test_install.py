@@ -96,7 +96,7 @@ class InstallTests(unittest.TestCase):
                             continue
                         self.assertTrue((doc.parent / link.split("#", 1)[0]).resolve().exists(),
                                         "{}: {}".format(doc, link))
-                for helper in ("screenshot_diff.py", "ui_guard.py", "localization_context.py"):
+                for helper in ("screenshot_diff.py", "ui_guard.py", "localization_context.py", "xcode_version.py"):
                     command = subprocess.run(
                         [sys.executable, str(target / SHARED / "scripts" / helper), "--help"],
                         cwd=self.temp.name, text=True, capture_output=True,
@@ -259,7 +259,7 @@ class InstallTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertFalse((target / SHARED).is_symlink())
                 self.assertFalse((target / "swiftui-adaptivity-check").is_symlink())
-                for helper in ("screenshot_diff.py", "ui_guard.py", "localization_context.py"):
+                for helper in ("screenshot_diff.py", "ui_guard.py", "localization_context.py", "xcode_version.py"):
                     self.assertEqual((target / SHARED / "scripts" / helper).read_bytes(),
                                      (ROOT / "skills" / SHARED / "scripts" / helper).read_bytes())
 

@@ -8,7 +8,7 @@
 `figma-full-cycle` — оркестратор-скилл ([Agent Skill](https://code.claude.com/docs/ru/skills)) для
 Claude Code и Codex. Даёшь ссылку на родительский фрейм фичи; скилл ведёт весь путь от дизайна до
 готового к merge кода — спека, ассеты, вёрстка, сверка, адаптивность, логика, ревью — восемью
-этапами с gate'ами, один этап = один коммит, источник правды — tracked-манифест.
+этапами с gate'ами, источник правды — tracked-манифест.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
@@ -59,15 +59,15 @@ Xcode, Computer Use, MCP-сервер или разрешения macOS. Про�
 | Агент выдумывает поведение, которого в статичном макете не было | Каждый неизвестный пункт — вопрос в журнале или явный `TBD`, не молчаливая догадка |
 | Агент игнорирует конвенции проекта: строки, типографика, цвета | Read-only аудит конвенций **до** Figma и до любых правок; пять разрешённых строк контракта гейтят все этапы |
 | Каталоги локализации и сырые MCP-ответы сжигают контекст | Ограниченные read-only хелперы, scoped Figma-чтение, делегирование subagent'ам, компактные evidence в state |
-| Один гигантский нечитаемый коммит | Один этап = один коммит, каждый за gate'ом, подтверждённым реальной командой |
+| Когда скилл делает коммит? | По умолчанию только по просьбе пользователя (`manual`). Доступны также `confirm` и `per-stage`. [`git_commit_mode`](skills/figma-full-cycle/references/local-commits.md) |
 | «Всё зелёное» без единого запуска | Gate требует evidence: команда, время, exit code, путь артефакта |
-| После работы транк грязный | Фича живёт в своей ветке и worktree; cleanup только после подтверждённого merge |
+| Где работать над задачей? | По умолчанию `auto` продолжает начатую задачу там же. Для новой функции в чистой основной ветке создаёт ветку, для параллельных задач выделяет отдельные worktree. [`git_workspace_mode`](skills/figma-full-cycle/references/workspace-selection.md) |
 
 ## Этапы
 
 | # | Этап | Gate (кратко) |
 |---|---|---|
-| 0 | Worktree — ветка, секреты симлинком, build defaults, baseline build/test | Baseline записан, манифест создан |
+| 0 | Выбор рабочей папки и ветки, проверка секретов и настроек, исходная сборка и тесты | Baseline записан, манифест создан |
 | 1 | Спека + UI Plan — экраны, navigation map, инвентарь ассетов и copy | Спека и `UI_PLAN.json` на диске, `ui_plan.py --phase ui` pass, блокеры отвечены |
 | 2 | Ассеты — импорт по инвентарю node-id | Build успешен, каждый ассет проверен |
 | 3 | Вёрстка UI + каркас архитектуры проекта | Evidence UI Plan актуальны, строки проверены, build успешен, каждый экран и состояние — `done` |
@@ -75,7 +75,7 @@ Xcode, Computer Use, MCP-сервер или разрешения macOS. Про�
 | 5 | Сверка с дизайном — поэкранно против запиненного фрейма | Отчёт на диске, расхождения исправлены и пересверены |
 | 6 | Адаптивность — малый/большой экран, light/dark, content sizes, локали, клавиатура | Нет обрезок и наложений, evidence сохранён |
 | 7 | Бизнес-логика + runtime-навигация + тесты | `ui_plan.py --phase production` pass, тесты pass, TBD помечены |
-| 8 | Финальное ревью | Ревью чисто, нет сырых user-facing литералов, чистый checkpoint закоммичен |
+| 8 | Финальное ревью | Ревью чисто, нет сырых user-facing литералов, результаты проверок записаны |
 
 Два свойства делают это пригодным для жизни:
 
@@ -89,6 +89,7 @@ Xcode, Computer Use, MCP-сервер или разрешения macOS. Про�
 - **Агент:** Claude Code или Codex (адаптер маппит capability на конкретные имена инструментов).
 - **Figma MCP** с read-доступом и `FIGMA_ACCESS_TOKEN` к этапу 5.
 - **Python 3.9+** — только стандартная библиотека, `pip install` не нужен.
+- Для операций с Xcode локально и в CI нужна **[Xcode 27.3](docs/research/xcode-27.md) или новее**. Готовые снимки и документы можно анализировать без локальной установки Xcode.
 - **Проект:** Xcode/SwiftUI-приложение. Архитектура определяется по документации проекта
   или явному решению пользователя. Если документации нет, она неоднозначна или противоречива,
   скилл спрашивает пользователя; код и установленные скиллы не определяют выбор архитектуры.
@@ -248,14 +249,14 @@ Figma, токена или макета: без макета либо `sips` а�
 skills/
 ├── _figma-full-cycle-shared/         # resources only, no SKILL.md
 │   ├── references/                  # Figma acquisition, UI contracts, validation context
-│   └── scripts/                     # screenshot_diff.py, ui_guard.py, localization_context.py
+│   └── scripts/                     # screenshot_diff.py, ui_guard.py, localization_context.py, xcode_version.py
 │       └── tests/                   # screenshot and UI guard suites
 ├── figma-full-cycle/
 │   ├── SKILL.md                     # orchestration, state, questions, gates
 │   ├── adapters/                    # Codex and Claude Code capability maps
 │   ├── references/                  # discovery, UI Plan, pitfalls, device integration
 │   │   └── stages/                  # 5/6 are companion handoff adapters
-│   ├── scripts/                     # ui_plan.py, manifest.py and tests
+│   ├── scripts/                     # git_preflight.py, ui_plan.py, manifest.py and tests
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
 ├── swiftui-compact-layout/         # standalone compact layout, probes and measurements
@@ -347,8 +348,7 @@ python3 skills/_figma-full-cycle-shared/scripts/screenshot_diff.py compare \
   каждым коммитом; значения не печатаются.
 - **Переводы не выдумываются.** Source copy не разливается по локалям без задокументированной
   политики проекта; готовность переводов — отдельный gate.
-- **Merge решает пользователь.** Пройденный этап 8 даёт ветку, готовую к PR, а не автоматический
-  merge.
+- Этап 8 фиксирует результат ревью. Для отправки ветки, создания PR и слияния требуется разрешение пользователя.
 
 ## Портирование на другого агента
 

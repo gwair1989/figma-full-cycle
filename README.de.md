@@ -7,7 +7,7 @@
 `figma-full-cycle` ist ein orchestrierender [Agent Skill](https://code.claude.com/docs/en/skills) für
 Claude Code und Codex. Du übergibst den Link zum übergeordneten Frame eines Features in Figma; der Skill
 steuert den gesamten Weg vom Design bis zum gemergten Code — Spezifikation, Assets, UI, Designvergleich,
-Anpassungsfähigkeit, Logik und Review — in acht Stufen mit Freigabeprüfungen, einem Commit pro Stufe
+Anpassungsfähigkeit, Logik und Review — in acht Stufen mit Freigabeprüfungen
 und einem versionierten Manifest als verbindlicher Referenz.
 
 [![Lizenz: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
@@ -61,15 +61,15 @@ Ein einzelner Prompt wie „Implementiere diesen Figma-Screen“ scheitert bei e
 | Der Agent erfindet Produktverhalten, das im statischen Mockup nie enthalten war | Jede Unbekannte wird zu einer protokollierten Frage oder einem ausdrücklichen `TBD` — nie zu einer stillschweigenden Vermutung |
 | Der Agent ignoriert die projektspezifischen Konventionen für Strings, Typografie und Farben | Rein lesende Prüfung der Konventionen **vor** Figma und vor jeder Änderung; fünf geklärte Vertragszeilen sind Voraussetzung für jede Stufe |
 | Vollständige Lokalisierungskataloge und rohe MCP-Payloads verbrauchen das Kontextfenster | Begrenzte, rein lesende Hilfsprogramme, gezielte Figma-Abfragen, Delegation an Subagenten und kompakte Nachweise im Zustand |
-| Ein riesiger Commit, der sich nicht sinnvoll prüfen lässt | Eine Stufe = ein Commit, jeweils erst nach einer durch einen echten Befehl belegten Freigabeprüfung |
+| Wann wird ein Commit erstellt? | Zur Wahl stehen `manual` (Standard), `confirm` und `per-stage`. [`git_commit_mode`](skills/figma-full-cycle/references/local-commits.md) |
 | „Alles grün“ wird behauptet, ohne etwas auszuführen | Freigabeprüfungen verlangen Nachweise: Befehl, Zeitpunkt, Exit-Code und Artefaktpfad |
-| Die Designumsetzung hinterlässt uncommittete Änderungen im Hauptbranch | Das Feature läuft in einem eigenen Branch samt Worktree; Aufräumen erst nach bestätigtem Merge |
+| Wo wird die Aufgabe bearbeitet? | Der Standardmodus `auto` setzt begonnene Aufgaben am selben Ort fort, erstellt für neue Features auf einem sauberen Hauptbranch einen Branch und nutzt separate Worktrees für parallele Aufgaben. [`git_workspace_mode`](skills/figma-full-cycle/references/workspace-selection.md) |
 
 ## Die Pipeline
 
 | # | Stufe | Freigabeprüfung (gekürzt) |
 |---|---|---|
-| 0 | Worktree — Branch, Secrets per Symlink, Build-Standardwerte, Ausgangs-Build und -Tests | Ausgangszustand dokumentiert, Manifest erstellt |
+| 0 | Arbeitsverzeichnis und Branch wählen, Secrets und Build-Einstellungen prüfen, Ausgangs-Build und Tests | Ausgangszustand dokumentiert, Manifest erstellt |
 | 1 | Spezifikation + UI Plan — Screens, Navigationsplan, Asset-Inventar, Textinventar | Spezifikation und `UI_PLAN.json` auf Datenträger, `ui_plan.py --phase ui` erfolgreich, blockierende Fragen beantwortet |
 | 2 | Assets — Import anhand des node-id-Inventars | Build erfolgreich, Vorhandensein jedes Assets bestätigt |
 | 3 | UI-Implementierung + Grundgerüst der Projektarchitektur | Nachweise zum UI Plan aktuell, Strings geprüft, Build erfolgreich, jeder Screen und Zustand umgesetzt |
@@ -77,7 +77,7 @@ Ein einzelner Prompt wie „Implementiere diesen Figma-Screen“ scheitert bei e
 | 5 | Designvergleich — Vergleich jedes Screens mit dem festgelegten Figma-Frame | Bericht auf Datenträger, Abweichungen behoben und erneut geprüft |
 | 6 | Anpassungsfähigkeit — kleine/große Screens, Hell-/Dunkelmodus, Inhaltsgrößen, Gebietsschemata, Tastatur | Keine abgeschnittenen Inhalte oder Überlappungen, Nachweise gespeichert |
 | 7 | Geschäftslogik + Laufzeitnavigation + Tests | `ui_plan.py --phase production` erfolgreich, Tests bestanden, TBDs gekennzeichnet |
-| 8 | Abschließendes Review | Review ohne offene Befunde, keine verbliebenen nutzerseitig sichtbaren Literale, sauberer Zwischenstand committet |
+| 8 | Abschließendes Review | Review ohne offene Befunde, keine verbliebenen nutzerseitig sichtbaren Literale, Prüfergebnisse dokumentiert |
 
 Zwei Eigenschaften machen das in der Praxis handhabbar:
 
@@ -91,6 +91,7 @@ Zwei Eigenschaften machen das in der Praxis handhabbar:
 - **Agent:** Claude Code oder Codex (ein Adapter ordnet jede Fähigkeit konkreten Toolnamen zu).
 - **Figma MCP** mit Lesezugriff sowie `FIGMA_ACCESS_TOKEN` spätestens ab Stufe 5.
 - **Python 3.9+** — nur die Standardbibliothek, keine Installation per `pip install` nötig.
+- Für Xcode-Vorgänge ist lokal und in der CI **[Xcode 27.3](docs/research/xcode-27.md) oder neuer** erforderlich. Vorliegende Aufnahmen und Dokumente lassen sich ohne lokale Xcode-Installation prüfen.
 - **Zielprojekt:** eine Xcode-/SwiftUI-App. Die Architektur ergibt sich aus der Projektdokumentation
   oder einer ausdrücklichen Nutzerentscheidung. Fehlende, mehrdeutige oder widersprüchliche Dokumentation
   → den Nutzer fragen; Quellcode und installierte Skills bestimmen die Architektur nicht. Die Entscheidung
@@ -246,14 +247,14 @@ und Nachweise in das vom Orchestrator verwaltete Manifest.
 skills/
 ├── _figma-full-cycle-shared/         # nur Ressourcen, keine SKILL.md
 │   ├── references/                  # Figma-Datenerfassung, UI-Verträge, Validierungskontext
-│   └── scripts/                     # screenshot_diff.py, ui_guard.py, localization_context.py
+│   └── scripts/                     # screenshot_diff.py, ui_guard.py, localization_context.py, xcode_version.py
 │       └── tests/                   # Testsuiten für Screenshots und UI-Guard
 ├── figma-full-cycle/
 │   ├── SKILL.md                     # Orchestrierung, Zustand, Fragen, Freigabeprüfungen
 │   ├── adapters/                    # Fähigkeitszuordnungen für Codex und Claude Code
 │   ├── references/                  # Ermittlung, UI Plan, Fallstricke, Geräteintegration
 │   │   └── stages/                  # 5/6 sind Adapter zur Übergabe an Begleitskills
-│   ├── scripts/                     # ui_plan.py, manifest.py und Tests
+│   ├── scripts/                     # git_preflight.py, ui_plan.py, manifest.py und Tests
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
 ├── swiftui-compact-layout/         # standalone compact layout, probes and measurements
@@ -347,7 +348,7 @@ fehlgeschlagene Vergleich sowie ein erfolgreiches Paar pro Screen werden visuell
   vor jedem Commit läuft ein Secret-Scan; Werte werden niemals ausgegeben.
 - **Keine erfundenen Übersetzungen.** Ausgangstexte werden ohne dokumentierte Projektrichtlinie nicht
   in andere Gebietsschemata übertragen; die Übersetzungsbereitschaft hat eine eigene Freigabeprüfung.
-- **Über den Merge entscheidet der Nutzer.** Nach bestandener Stufe 8 liegt ein Branch bereit für einen PR vor — ein automatischer Merge erfolgt nie.
+- Stufe 8 dokumentiert das abschließende Review. Push, PR-Erstellung und Merge erfordern jeweils die Zustimmung des Nutzers.
 
 ## Übertragung auf einen anderen Agenten
 

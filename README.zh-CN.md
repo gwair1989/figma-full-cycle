@@ -7,7 +7,7 @@
 `figma-full-cycle` 是面向 Claude Code 和 Codex 的编排型
 [Agent Skill](https://code.claude.com/docs/en/skills)。只需提供 Figma 中某项功能的父级画框链接，
 它就会推进从设计到代码合并的完整流程——规格说明、资源、UI、设计差异、适配性、逻辑和审查——
-分为设有验证关卡的八个阶段，每个阶段对应一次提交，并以纳入版本控制的清单作为事实依据。
+分为设有验证关卡的八个阶段，并以纳入版本控制的清单作为事实依据。
 
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
@@ -55,15 +55,15 @@ Device Hub 是实体设备工作流程的主要通道，iPhone Mirroring 则作�
 | 代理凭空编造静态设计稿从未包含的产品行为 | 每个未知项都会成为已记录的问题或明确的 `TBD`，绝不默默猜测 |
 | 代理忽略项目自身的字符串、字体排版或颜色约定 | 在读取 Figma 和任何编辑**之前**进行只读约定审计；五条已明确的契约约束每个阶段 |
 | 完整本地化目录和原始 MCP 载荷耗尽上下文窗口 | 使用限制读取范围的只读辅助工具、限定范围的 Figma 读取、子代理委派，以及状态中的精简证据 |
-| 一次庞大且无法审查的提交 | 一个阶段对应一次提交，每次提交前都要通过实际命令证明满足关卡要求 |
+| 何时创建提交？ | 可选模式为 `manual`（默认）、`confirm` 和 `per-stage`。 [`git_commit_mode`](skills/figma-full-cycle/references/local-commits.md) |
 | 没有运行任何检查就声称“全部通过” | 关卡要求提供证据：命令、时间、退出码和产物路径 |
-| 实现设计后在主干工作区留下未提交的改动 | 功能在专用分支和 worktree 中运行；仅在确认合并后清理 |
+| 在哪里处理任务？ | 默认模式 `auto` 在原位置继续已有任务。主分支工作区干净时，为新功能创建分支。并行任务使用独立的 worktree。 [`git_workspace_mode`](skills/figma-full-cycle/references/workspace-selection.md) |
 
 ## 流水线
 
 | # | 阶段 | 验证关卡（简述） |
 |---|---|---|
-| 0 | Worktree——分支、通过符号链接提供密钥、构建默认值、基线构建与测试 | 记录基线，创建清单 |
+| 0 | 选择工作目录和分支，检查密钥和构建设置，执行基线构建和测试 | 记录基线，创建清单 |
 | 1 | 规格说明 + UI Plan——屏幕、导航图、资源清单、文案清单 | 规格说明和 `UI_PLAN.json` 已写入磁盘，`ui_plan.py --phase ui` 通过，阻塞问题已得到回答 |
 | 2 | 资源——按 node-id 清单导入 | 构建成功，确认每项资源均已存在 |
 | 3 | UI 实现 + 项目架构骨架 | UI Plan 证据为最新，字符串已验证，构建成功，每个屏幕和状态均已完成 |
@@ -71,7 +71,7 @@ Device Hub 是实体设备工作流程的主要通道，iPhone Mirroring 则作�
 | 5 | 设计差异——逐屏对比锁定的 Figma 画框 | 报告已写入磁盘，差异已修复并重新检查 |
 | 6 | 适配性——小屏与大屏、浅色与深色模式、内容尺寸、语言区域、键盘 | 无裁切或重叠，证据已保存 |
 | 7 | 业务逻辑 + 运行时导航 + 测试 | `ui_plan.py --phase production` 通过，测试通过，TBD 项已标明 |
-| 8 | 最终审查 | 审查无未解决问题，无遗漏的面向用户的字面量，已提交干净的检查点 |
+| 8 | 最终审查 | 审查无未解决问题，无遗漏的面向用户的字面量，已记录最终验证结果 |
 
 两个特性让这套流程能够在实际项目中顺利运行：
 
@@ -85,6 +85,7 @@ Device Hub 是实体设备工作流程的主要通道，iPhone Mirroring 则作�
 - **代理：** Claude Code 或 Codex（适配器将每项能力映射到具体工具名称）。
 - 具有读取权限的 **Figma MCP**，并在阶段 5 前提供 `FIGMA_ACCESS_TOKEN`。
 - **Python 3.9+**——仅使用标准库，无需 `pip install` 任何包。
+- 本地和 CI 中的 Xcode 操作需要 **[Xcode 27.3](docs/research/xcode-27.md) 或更高版本**。审阅已有截图和文档无需在本地安装 Xcode。
 - **目标项目：** Xcode/SwiftUI 应用。架构依据项目文档或用户的明确决定。
   文档缺失、含糊或相互矛盾时 → 询问用户；源代码和已安装技能不能代替架构选择。
   实现前会将决定及其来源记录到清单和规格说明中，`ui-first` 模式也不例外。
@@ -230,14 +231,14 @@ cd figma-full-cycle
 skills/
 ├── _figma-full-cycle-shared/         # 仅含资源，无 SKILL.md
 │   ├── references/                  # Figma 获取方式、UI 契约、验证上下文
-│   └── scripts/                     # screenshot_diff.py、ui_guard.py、localization_context.py
+│   └── scripts/                     # screenshot_diff.py、ui_guard.py、localization_context.py, xcode_version.py
 │       └── tests/                   # 截图和 UI 守卫测试套件
 ├── figma-full-cycle/
 │   ├── SKILL.md                     # 编排、状态、问题、关卡
 │   ├── adapters/                    # Codex 和 Claude Code 能力映射
 │   ├── references/                  # 能力发现、UI Plan、常见陷阱、设备集成
 │   │   └── stages/                  # 5/6 是配套技能的交接适配器
-│   ├── scripts/                     # ui_plan.py、manifest.py 及测试
+│   ├── scripts/                     # git_preflight.py, ui_plan.py、manifest.py 及测试
 │   ├── templates/                   # PIPELINE、PIPELINE.local、UI_PLAN
 │   └── agents/openai.yaml
 ├── swiftui-compact-layout/         # standalone compact layout, probes and measurements
@@ -327,7 +328,7 @@ python3 skills/_figma-full-cycle-shared/scripts/screenshot_diff.py compare \
   每次提交前都会扫描密钥；绝不输出密钥值。
 - **不凭空生成翻译。** 没有成文的项目政策时，不会将源文案批量写入其他语言区域；
   翻译就绪检查是独立的关卡。
-- **是否合并由用户决定。** 通过阶段 8 后会得到可提交 PR 的分支，绝不会自动合并。
+- 第 8 阶段记录最终审查结果。推送、创建 PR 和合并均需用户授权。
 
 ## 适配其他代理
 

@@ -1,14 +1,8 @@
 # Device Hub: environment and capabilities
 
-Checked against Apple documentation and local Xcode 27.1 / devicectl 651.13.5 as of 2026-10-18. This is a baseline, not a requirement to use a particular version or model. After updates, compare local `--help`, the selected target's capabilities, and release notes for the installed version.
-
-Documentation coverage refreshed for Xcode 27.2 on 2026-10-30. Local version probes reported
-Xcode 27.2 (27B52) / devicectl 651.32; the new interactions below are documented capabilities,
-not physical-device scenarios revalidated on that build.
-
 ## Preflight
 
-1. Compare `xcode-select -p`, any `DEVELOPER_DIR`, `xcodebuild -version`, `xcrun devicectl --version`, and the running Device Hub version. With multiple Xcode installations, a bundle ID may open another copy: select the app inside the intended Xcode by absolute path. A global toolchain switch is unnecessary for verification.
+1. Verify Xcode 27.3+ for Hub and CLI work. Compare `xcode-select -p`, any `DEVELOPER_DIR`, `xcodebuild -version`, `xcrun devicectl --version`, and the running Device Hub version. With multiple Xcode installations, a bundle ID may open another copy: select the app inside the intended Xcode by absolute path. A global toolchain switch is unnecessary for verification.
 2. Select **Physical Devices** in the sidebar filter if needed; match model, OS, and UDID. CoreDevice ID is a different identifier. Info → Edit Visibility can reveal hidden properties; device names are not necessarily unique.
 3. Read `device info details`: pairing, transport, connection, Developer Mode, and `capabilities`. Connectivity, developer-service readiness, screen access, and working input are separate checks. A command may return cached information even when connection failed; compare status/timestamp with a live request's result.
 4. Check the required service through read-only `info` before making changes. A missing capability or a “not supported” error is not fixed by repeated reconnects. A CLI subcommand's presence does not imply physical-target support.
@@ -49,22 +43,23 @@ Start with available read-only inspectors. For environment-dependent bugs, add o
 
 Zoom changes the Mac window's scale; Resize Mode changes app-scene dimensions and requires separate support. DeviceFS/`info mountpoint` do not bypass container permissions. Download Container does not guarantee a ready-to-use `.xcappdata`: before using it in Xcode Run, verify the `<name>.xcappdata/AppData/{Documents,Library,tmp}` structure and data compatibility. For installation and diagnostics, see [deploy-and-logs.md](deploy-and-logs.md).
 
-## Xcode 27.2 capability differences
+## Device Hub controls
 
 Use this table only for the selected target and requested scenario. Observe the actual controls,
 record initial settings, and restore temporary changes after the check.
 
 | Capability | Scope and validation consequence |
 | --- | --- |
-| Touch through Sidecar or a MacBook with Touch | Multi-finger input requires the supported touch source and a usable control path. Ordinary mouse/trackpad CUA does not acquire this capability; record a manual check or missing coverage when the API cannot express it. |
+| Two-finger touch on iPhone and iPad | Xcode 27.3 supports Option-drag. Verify that the control API can hold Option throughout the drag and check the result. Through Sidecar or a Mac touch display, expect at most two touches under default gesture settings. A wheel event proves no direct touch. |
+| Drop an app or URL | Dropping an app installs it. Dropping a URL opens it. Use only within existing permission for that target and action. Other file drops to Files are simulator-specific. |
 | Slow Motion Animation, Simulate Shake/Fall/Memory Pressure | Documented for simulators only. Use the relevant stimulus to investigate a specific behavior; restore animation speed before timing or final capture. Do not infer physical-iPhone support. |
-| Input for iOS 17 simulator runtimes | 27.2 fixes older-runtime input limitations. Probe the actual runtime rather than carrying forward the 27.0 restriction or assuming device-debugging support proves input works. |
+| Input for iOS 17 simulator runtimes | Check actual input separately from device-debugging support. |
 | Screenshot context menu, save-location and bezel options | Verify the saved native image and dimensions; hiding window bezels does not turn a CUA window screenshot into framebuffer evidence. |
 | Secure Keyboard Entry | Cannot be used together with Capture Keyboard. Inspect actual settings when diagnosing missing text input; do not enable both or weaken keyboard protection as a blanket fix. |
 
-Known limits from the 27.2 notes affect coverage: Hub cannot customize Text Size on iOS 18 or
-earlier; use another supported method to set and verify the required size or leave that row open.
-An iPhone Duo can initially produce black captures, and its screen content is unavailable to
+Probe target-specific limits reported in 27.2. If Hub cannot customize Text Size on iOS 18 or
+earlier, use another supported method to set and verify the required size or leave that row open.
+An iPhone Duo can initially produce black captures, and its screen content may be unavailable to
 VoiceOver/Accessibility Inspector within Hub. Black images and an empty hierarchy are not app
 evidence; use reviewed native captures or an appropriate alternate route for the specific check.
 Do not generalize these limitations to every iPhone or to on-device accessibility behavior.
@@ -74,21 +69,7 @@ verify transitions in the running app separately from static preview coverage.
 
 ## Checking known issues by version
 
-Before repeated trials, compare the installed version with a specific issue in its release notes. A “fixed” entry in a newer beta does not imply that the installed stable version includes the fix, and similar symptoms alone do not establish the cause.
-
-Apple's **Xcode 27.2** notes list these fixes (already documented here from beta 2):
-
-- touch/button input stopping after inactivity — `182695157` / `FB23873443`;
-- incorrect modifier-key routing with multiple device windows — `177181719`;
-- hardware-keyboard mode persisting for up to two minutes after disconnection — `182553164`.
-
-For a similar failure on 27.1, save versions, idle time, the number of open windows, and control actions that distinguish possible causes. Bounded recovery from [control.md](control.md) remains the working procedure. Test a newer version as a separate experiment in an agreed environment; do not automatically update Xcode or iOS to investigate a hypothesis.
-
-Xcode 27 notes mention missing two-finger touch support, nonfunctional Shake, and physical-device
-color filters not appearing in the Hub image. Apply the 27.2 differences above before treating an
-older limitation as current: Sidecar touch and simulator Shake have different scope from ordinary
-CUA input and physical-device behavior. Wheel/trackpad transform still does not verify direct
-multitouch. Check minimum **input** support separately from deployment/debugging requirements.
+Record the installed version, idle time, active windows and control results. Compare with release notes for that version before repeating trials. Historical fixes for idle input, keyboard routing or delayed keyboard display cannot establish a current failure's cause. Use [bounded recovery](control.md). Preserve the user's OS, toolchain and system gesture settings.
 
 ## Sources
 
@@ -97,4 +78,4 @@ multitouch. Check minimum **input** support separately from deployment/debugging
 - [Managing apps](https://developer.apple.com/documentation/xcode/managing-apps-on-devices).
 - [devicectl, JSON, and DeviceFS](https://developer.apple.com/documentation/xcode/interacting-with-devices-using-the-command-line).
 - [WWDC26: Get the most out of Device Hub](https://developer.apple.com/videos/play/wwdc2026/260/).
-- [Xcode 27 notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes), [27.1 notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_1-release-notes), [27.2 notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_2-release-notes).
+- [Xcode 27.3 notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_3-release-notes) and [27.2 limitations](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_2-release-notes).

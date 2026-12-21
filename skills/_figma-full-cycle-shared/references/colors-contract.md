@@ -76,7 +76,9 @@ When the exact Figma value conflicts with an existing semantic token, prefer the
 
 Existing light/dark and other appearance variants are preserved. New high-contrast or accessibility variants are added only when project documentation or the resolved Accessibility contract requires them.
 
-How a variant pair is named and stored is project-resolved. A palette with no dark appearance yet is not permission to hard-code a light value in a view.
+Apply the [app appearance policy](project-ui-conventions.md#app-appearance) at the target level when configuration is in scope. Use the existing Info.plist or generated settings for `UIUserInterfaceStyle`: `Light` or `Dark` for a fixed mode, `Automatic` or absent for `system`. Verify the effective built value and check for conflicting window or presentation overrides. Avoid spreading `preferredColorScheme` across screens. Add a theme picker only on request.
+
+Use the project's semantic colors and variant naming. If a required variant lacks a mock, use approved project tokens or system roles. Raise unresolved palette choices under COL-09. Never invent dark colors or force a light screen inside an existing dual-mode app to match a single mock. Compare only matching appearances and identify any missing design evidence.
 
 ### COL-08 — system and brand slots stay slots
 
@@ -88,10 +90,19 @@ A new palette entry or semantic token is added only through the project's existi
 
 ### COL-10 — the gate is a real detection run
 
-- The project has a color guard (script, lint rule, test) → it is the gate, run with its exact documented invocation, evidence recorded.
-- No project guard → [`../scripts/ui_guard.py`](../scripts/ui_guard.py) is the shipped detection for COL-01, COL-02, COL-04 and COL-05 over the feature's changed files. COL-01 needs `--palette-symbol` and `--semantic-layer` from the resolved contract; COL-02 and COL-04 need `--asset-catalog`. Without those flags those rules do not run — the coverage note says so, and an unflagged run is not a clean palette.
-- Either way the run happens at stage 3 and again at stage 8, and "clean" means a recorded command with its output, not an assertion.
-- COL-03 and COL-06…COL-09 are not machine-checkable and are never covered by any guard's clean run — they are reviewer work at the same two gates. Before trusting a **project** guard, check its pattern against the full COL-05 form list; a form it cannot match goes into the manifest as a known gap (FAIL-02).
+At stages 3 and 8 use the project's documented guard, lint or preflight with the feature base SHA. Set `IOS_UI_GUARD_BASE` when supported, including on final verification. Include nonignored new files before staging. Reuse evidence for matching inputs, base and coverage. An empty diff against the latest stage commit cannot verify the feature.
+
+Only without a project guard, run the [bundled fallback](../scripts/ui_guard.py) from the checkout. Add the resolved reference canvas, catalogs and palette flags where applicable.
+
+```sh
+python3 <shared-root>/scripts/ui_guard.py check --project-root . --changed-since <BASE_SHA> \
+  --reference-canvas <W>x<H> --asset-catalog <path/to/Assets.xcassets> \
+  --palette-symbol <symbol> --semantic-layer <path-or-quoted-glob>
+```
+
+- Inspect each tool's help. The project guard may support `--source-dir` and `--report-only`. The fallback exits 1 on active findings. Keep project enforcement unchanged. A report-only exit of zero can still mean `UI_GUARD_DIRTY` or JSON `clean: false`.
+- Record the command, outcome, paths scanned, coverage and waivers. Check reviewer rules manually. COL-01 needs palette symbols and semantic layer paths. COL-02 and COL-04 need actual asset catalogs. Missing coverage stays open until reviewed. Resolve or explicitly waive findings before closing the pipeline gate.
+- Review COL-03 and COL-06…COL-09 at both gates. A configured naming pattern can check the syntax of COL-03. The project's intended naming scheme still requires review. Before trusting a project guard, check its pattern against the full COL-05 form list and record uncovered forms (FAIL-02).
 
 ## 3. How this enters the stages
 

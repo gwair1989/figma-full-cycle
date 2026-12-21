@@ -14,6 +14,8 @@ The current agent can complete the entire task; delegation is optional. During p
 
 ## Preparation and routing
 
+For Xcode operations verify Xcode 27.3+ in the selected environment, locally and on CI. Reuse current version evidence or check `xcodebuild -version`. Report an older or unknown toolchain and continue independent inspection.
+
 1. Record the physical target, iOS/macOS/Xcode versions, app/version/build, installation source, initial state, and permitted data changes. Account for automatic saving in inline pickers: opening an empty field may immediately assign a value without Save/Cancel. Record the initial value and permitted test-data scope before entering, then record the actual mutation afterward. Check deployment, live display, and input separately: USB connectivity or a visible screen does not prove that clicks work.
 2. For initial setup, an Xcode/iOS change, or a channel failure, read [device-hub.md](references/device-hub.md): versions, pairing, capabilities, inspectors, and known limitations. For UI interaction, read [control.md](references/control.md): CUA gestures, coordinates, the available native hierarchy, text input, and recovery. For carousels and sideways scrolling, use the [horizontal scrolling](references/control.md#horizontal-scrolling) section.
 3. If installation or logs are needed, read [deploy-and-logs.md](references/deploy-and-logs.md). An installed app can be tested without rebuilding; debugger/container permissions are checked separately.

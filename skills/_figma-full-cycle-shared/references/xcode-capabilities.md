@@ -1,110 +1,54 @@
-# Xcode capabilities and evidence
-
-Read **Discovery** when choosing Xcode tooling, **Preview evidence** before live preview capture,
-and the remaining sections only for project edits or requested diagnostics. These are optional
-routes, not a minimum Xcode version or a requirement to install another MCP server.
+# Xcode 27.3+ capabilities and evidence
 
 ## Discovery
 
-Record the selected Xcode version/build and developer directory; use the current tool catalog
-and schemas to distinguish Apple Xcode MCP, XcodeBuildMCP, and project CLI capabilities. Bind
-build/test, preview rendering, simulator interaction, debugging and localization independently.
-A provider that builds successfully does not necessarily render previews or control a device.
-Keep exact tool names and one selected provider/toolset per role in the ledger or standalone report.
+Require Xcode **27.3 or later** wherever Xcode work runs, including CI. Reuse current project version evidence or run `python3 <shared-root>/scripts/xcode_version.py` in the selected environment. This [read-only probe](../scripts/xcode_version.py) checks the CLI version and build selected by `xcrun`. Record the effective developer directory locally, accounting for `DEVELOPER_DIR`. Verify a different runner, MCP host or CI selection separately. On an older or unknown version, report the affected check, continue independent work and leave selection and permissions unchanged. Preserve the app's deployment target, Swift language mode and supported runtimes.
 
-- Probe project/scheme/destination access through available read-only operations. Record the
-  project in the current worktree and actual target/runtime; do not select another open checkout.
-- A listed tool is a candidate, not yet a successful probe. A running `mcp-server` service does
-  not mean its tools are exposed to this agent. Never call an Apple tool through an assumed
-  XcodeBuildMCP alias, or copy parameters between their schemas.
-- The documented `mcpbridge` route uses an open Xcode project and external-tool access. Xcode 27
-  release notes also describe an early-preview `mcp-server` route without an open workspace.
-  Check the installed route instead of treating either behavior as universal. Setup/configuration
-  changes belong to an authorized setup task; normal discovery does not enable services, change
-  agent configuration or grant unrestricted permissions.
-- Xcode-launched Codex has its own configuration scope; standalone Codex configuration does not
-  prove the same tools are connected inside Xcode, or vice versa.
-- No Apple MCP: retain XcodeBuildMCP or project CLI for build/test/run, and available Canvas,
-  simulator or device capture for visual work. Missing optional tooling is not a pipeline blocker.
-  A required check with no working route stays uncovered; alternate tooling must prove the same
-  requirement before closing it.
+Choose a route separately for build, test, launch, capture and final verification, in order.
+
+1. Explicit user instructions for the operation.
+2. Applicable project instructions, engineering profile and documentation. Check the scheme and actual CI plan.
+3. Existing project scripts, Make targets or wrappers covering the operation.
+4. A verified MCP capability, such as Apple Xcode MCP or XcodeBuildMCP.
+5. Permitted direct commands such as `xcodebuild` or `swift test`.
+
+Keep the workspace/project, scheme, configuration, destination, runtime, plan, scope, budgets, locks and worker limits. Respect runner-managed selection and isolation. Record the actual destination locally. Distinguish runtime IDs and compatible device types even when OS versions match. Never pass a physical destination to a simulator command. For a required `~/.local/bin/ios-build`, check its help, run from the project with the actual `--workspace` or `--project`, `--scheme`, configuration and applicable simulator/OS. Use `--test`, compact output and `--get-errors <result-id>` for failures. Use the project's own command for unsupported workflows such as a named plan. A missing mandatory route blocks its check. Diagnose a failed gate from its results without switching providers to bypass it.
+
+Reuse a successful test build for a compatible build check when sources, resources, dependencies, settings, toolchain, destination and required products match. Prefer launching an existing product for runtime evidence. A build alone cannot prove test execution. Preserve fresh builds, mandatory final checks and CI.
+
+Bind only needed roles. Verify the active checkout, scheme and destination with read-only queries. Separate build, preview, simulator control, localization and diagnostics. Use the live schema and exact registered names. An adapter's connection, service status or another client's configuration cannot establish workspace access. Distinguish an IDE bridge from a server-managed workspace. Never enable services or grant permissions during discovery. Missing optional capabilities leave other routes usable.
 
 ## Preview evidence
 
-1. Identify source file, preview and fixture state. Where the project toolchain supports it,
-   `#Preview(arguments:)` can group loading/empty/content/error fixtures without duplicating the
-   view. Use the project's state/dependency mechanism and deterministic fixtures; do not trigger
-   production side effects or invent states. Keep the smallest/largest previews required by
-   [LAY-11](../../swiftui-adaptive-layout/references/layout-rules.md#lay-11--prove-adaptivity-do-not-claim-it).
-2. Inspect the rendering tool's actual schema. Xcode 27 supports grouped previews and appearance,
-   orientation and type-size variants; widget timeline/Live Activity options apply only to those
-   targets. Canvas localization/resizing/contrast options do not establish matching MCP arguments.
-   Use only exposed overrides; a missing override needs another route or an uncovered row.
-3. With Xcode 27.2's `RenderPreview` destination support, discover available destinations and
-   explicitly select the intended one using the tool's returned identifier. On another provider
-   or older version, verify the effective destination from output or the actual Canvas selection.
-   Never relabel an automatic/default destination as the requested device.
-4. Save the rendered bytes and compact provenance per row: source revision/dirty state, file,
-   preview name/line (when returned), fixture/state, tool/provider, Xcode build, actual platform,
-   device/runtime, dimensions, effective appearance/orientation/type size/locale and capture time.
-   Record display/container size when relevant. Unverified required configuration stays open.
-   Keep identifiers, full responses and absolute machine paths in local artifacts/runtime state.
-5. Open the saved image before judging it. A placeholder, stale render or error image is not UI
-   evidence. Resolve a missing runtime or failed render through its actual diagnostic; do not
-   silently substitute another platform. Rerender affected rows after code, fixtures, resources,
-   toolchain or configuration changes; preserve previous results as historical evidence.
+1. Use deterministic project fixtures and the required [LAY-11 previews](../../swiftui-adaptive-layout/references/layout-rules.md#lay-11--prove-adaptivity-do-not-claim-it). Group existing fixture states with `#Preview(arguments:)` when editing is in scope. Rendering can build or run preview code. Use an allowed route with isolated data. Supplied images and inspection alone require no preview edits.
+2. With Apple `RenderPreview`, inspect `supportedOverrides` for this preview, scheme and destination. Choose the preview definition by file/index and the fixture by `canvasControls.groupItems` index. Match the result's `displayName` and `sourceLineNumber` when available. A group item index selects a fixture within a definition.
+3. Use a returned `renderDestinations` identifier in `preferredRenderDestination`. Select only listed `localizations`, `previewVariants` and controls. Read `previewVariantGroups` before setting `previewVariantOverrides`. Include the required parent for a child and use a list for a multi-select group. Rediscover options after context changes. Never guess variant spellings or infer parameters from Canvas menus.
+4. Verify `renderedDestination` separately from the workspace selection. Compare requested settings with applied overrides in the returned artifact metadata and filename where available. A list of supported choices or a submitted request alone proves no setting. Inspect the saved image at its actual pixel dimensions. Reject stale, downscaled, blank, wrong-state or error images. Use another verified route or leave ambiguous required rows open.
+5. Save compact provenance per row. Include revision and dirty inputs, file, preview, fixture, provider, Xcode build, actual platform, model, OS, dimensions, appearance, orientation, type size, locale, relevant display/posture, applied overrides and time. Keep full responses, identifiers and paths local. Refresh affected rows after changes, including assets and fixtures.
 
-Xcode 27's resizable Canvas helps explore intermediate widths; 27.1 adds an alternative-display
-override. Use them only within the project's supported configurations. A container render does
-not establish a physical device's safe areas or display-switching behavior. Preview evidence can
-serve design comparison; LAY-11 still requires native simulator/device captures for adaptivity,
-and runtime navigation/input checks require an actual app run. Standalone inspection does not
-authorize adding or rewriting previews.
+A verified preview can support design comparison. Resized Canvas and alternative displays help explore layouts. LAY-11 still requires native runtime captures. Verify navigation, input, appearance switching and state retention across display changes in the running app.
 
 ## Project configuration
 
-Discover `.xcodeproj` bundles and `.xcworkspace` as before. Inside a project bundle, inspect
-whether configuration uses the property-list `.pbxproj` or JSON `.xcproj` format. The latter is
-the default for new projects in Xcode 27.2 and is supported by Xcode 27+; it is not a replacement
-extension for the outer bundle.
+Discover `.xcodeproj` and `.xcworkspace`. Inside a project, identify property-list `.pbxproj` or JSON `.xcproj`. Follow the authoritative project generator when present. Verify editor support before changing membership, settings or resources. Never feed JSON to a property-list parser, create parallel configs or convert to accommodate a tool. An assigned catalog may need only content edits. Check synchronized folders for unintended resource membership, including generated documents. Inspect the scoped diff and build the affected target. For a requested migration check team and CI compatibility first.
 
-Before changing target membership, resources or settings, verify that the chosen project editor
-supports the existing format. Do not run a `.pbxproj`-only parser over JSON, create a parallel
-configuration file, or migrate the project to accommodate an editor. Use a compatible editor or
-Xcode operation, inspect the scoped diff and build the affected target. Asset content edits in an
-already assigned catalog may need no project-file change. A requested migration is separate:
-check team/CI tooling compatibility, use Xcode's conversion and validate the resulting build.
+## Tests and execution evidence
+
+- If using Apple MCP, check the active scheme and plan with `XcodeListTestPlans`. Legacy schemes may use test targets without plans. Confirm duplicate names by path. Check enabled tests with `GetTestList` for the same scheme and plan, using the full result when truncated. Keep the runner's actual plan authoritative.
+- In UI test targets Xcode 27.3 supports Swift Testing with XCUIAutomation. Follow existing XCTest or Swift Testing conventions and assertions. Preserve plan interoperability and crash settings. For approved iPhone Duo routes, check API/runtime availability before using `XCUIHinge`. Verify the visible result and retained state. Use VoiceOver automation only under the enabled policy.
+- Inspect the actual command exit, result bundle, runner manifest and required configuration coverage. Confirm cases ran for the required targets, selectors and routes. Missing, skipped or failed required cases stay open. Distinguish logical tests from repetitions and parameterized runs. Preserve enforcement of budgets and source warnings. Apple `GetCodeCoverage` reads the latest workspace result. Match its bundle path to the tested run before using it. Line coverage cannot prove a route ran.
+
+Map existing commands by behavior. Preserve the project's approval requirements and route list. For example, a prepared project may offer host `test-core`, focused simulator `test`, unit-level `quick` and full `verify`. Run cheap checks first when independent. Use focused levels while implementing and the required final gate on final inputs. Never introduce these command names, add UI routes, change budgets or install a test regime during a feature. Keep visual inspection and hardware checks separate from ordinary test commands.
 
 ## Diagnostics and targeted tests
 
-Activate only for a reported problem, project requirement or requested investigation; these are
-not new gates for every visual comparison. Discover the debugger/profiler capability when needed.
+Use only for a relevant issue or explicit requirement. Reuse matching traces and run records. Keep traces local and compare the same device, scenario and time window.
 
-- For async hangs/cancellation, Xcode 27's LLDB `language swift task tree` can reveal task
-  relationships. Verify local debugger help and capture the relevant stack/task evidence before
-  changing concurrency code. Debugger MCP operations must target the intended app/session.
-- For SwiftUI update/layout regressions, use Instruments' Summary of Updates and layout/cache-miss
-  details to test a concrete hypothesis. Discover JSON options without recording on supported versions:
-
-  ```sh
-  xcrun xctrace record --template 'Time Profiler' --show-recording-options
-  ```
-
-  Check local help/templates, then use `--recording-options <file>` for a bounded recording of
-  the selected target/scenario. Keep traces local and record duration/configuration; comparisons
-  need the same scenario and target. Unsupported flags fall back to installed profiling tooling.
-- For recurring launch/layout regressions, Xcode 27's launch-test template opts into
-  `runsForEachTargetApplicationUIConfiguration`. Use supported orientation/localization/appearance
-  combinations and record which actually ran. It does not cover every fixture or Dynamic Type row.
-- `XCUIVoiceOverService` can drive focus, spoken output and navigation tests when the active
-  Accessibility contract calls for them. Verify platform availability; tool discovery alone does
-  not activate accessibility changes or tests.
+- For a missing simulator runtime, inspect selected Xcode and runtime availability. Xcode 27.3 validates runtime integrity. Report discovery or access errors without changing system permissions. If a runtime remount interrupts a run, verify the destination and restart the affected check under project rules.
+- For a hang, use `xcrun xctrace triage --input <trace> --limit 5 --format markdown` on a trace containing Hangs and Time Profiler. Select the process/run when ambiguous. For async cancellation inspect the intended session's LLDB `language swift task tree` if supported.
+- For layout regressions use the SwiftUI instrument on supported OS versions (iOS 26+). The old View Body and View Properties instruments are gone. Inspect long updates and cache misses. Discover tracks and detail names from the trace. Use `xcrun xctrace show <trace> --track <track> --object-graph <name>` to find node IDs, then narrow with `--seed <id> --depth 2 --format json`. Check local help before recording. Inspect `--show-recording-options` for the chosen template, including memory instruments when relevant.
+- Reuse launch tests with `runsForEachTargetApplicationUIConfiguration` for supported combinations. Record actual coverage, including any gaps in fixture or text-size cases.
 
 ## Sources
 
-- [Xcode 27](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes),
-  [27.1](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_1-release-notes),
-  [27.2](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_2-release-notes).
-- [External agents](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode)
-  and [agent configuration](https://developer.apple.com/documentation/xcode/extending-and-customizing-agents).
-- [Project configuration formats](https://developer.apple.com/documentation/xcode/updating-your-xcode-project-configuration-file-format).
+Apple [27.3 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_3-release-notes), [XCUIAutomation](https://developer.apple.com/documentation/xcuiautomation), [project formats](https://developer.apple.com/documentation/xcode/updating-your-xcode-project-configuration-file-format) and [external agents](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode).

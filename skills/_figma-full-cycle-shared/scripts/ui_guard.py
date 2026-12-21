@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -1247,11 +1248,23 @@ def display_path(path: Path, project_root: Path) -> str:
 
 
 def changed_files(project_root: Path, ref: str) -> List[Path]:
-    command = ["git", "-C", str(project_root), "diff", "--name-only", "--diff-filter=ACMR", ref]
-    result = subprocess.run(command, text=True, capture_output=True, check=False)
-    if result.returncode != 0:
-        raise RuntimeError("git diff failed: {}".format(result.stderr.strip()))
-    return [project_root / name for name in result.stdout.split("\n") if name.strip()]
+    def git(*args: str) -> bytes:
+        try:
+            return subprocess.check_output(["git", *args], cwd=project_root, stderr=subprocess.PIPE)
+        except subprocess.CalledProcessError as error:
+            raise RuntimeError(f"git comparison failed ({ref}): {os.fsdecode(error.stderr).strip()}") from error
+        except OSError as error:
+            raise RuntimeError(f"cannot run git: {error}") from error
+
+    # Work from a verified commit even when a local file has the same name.
+    base = git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}").strip().decode()
+    tracked = git("diff", "--relative", "--name-only", "--diff-filter=ACMRT", "-z", base, "--", ".")
+    new = git("ls-files", "--others", "--exclude-standard", "-z", "--", ".")
+    paths = {project_root / os.fsdecode(name) for name in (tracked + new).split(b"\0") if name}
+    for path in paths:
+        if path.suffix in SWIFT_SUFFIXES and not path.resolve().is_relative_to(project_root):
+            raise RuntimeError(f"Swift path points outside project: {path.relative_to(project_root)}")
+    return sorted(paths)
 
 
 def parse_canvas(value: Optional[str]) -> Optional[Tuple[float, float]]:
@@ -1288,15 +1301,16 @@ def apply_waivers(findings: Sequence[Finding], sources: Dict[str, SourceFile]) -
     return resolved
 
 
-def coverage_note(rules: Sequence[str]) -> List[str]:
-    lines = ["Coverage — a clean run means only these rules were checked:"]
-    for rule in sorted(CHECKED):
-        if rule[:3] in rules:
-            lines.append("  checked   {} — {}".format(rule, CHECKED[rule]))
-    for rule in sorted(UNCHECKED):
-        if rule[:3] in rules:
-            lines.append("  reviewer  {} — {}".format(rule, UNCHECKED[rule]))
-    return lines
+def coverage(args: argparse.Namespace, rules: Sequence[str]) -> Tuple[Dict[str, str], Dict[str, str]]:
+    checked = {rule: text for rule, text in CHECKED.items() if rule[:3] in rules}
+    reviewer = {rule: text for rule, text in UNCHECKED.items() if rule[:3] in rules}
+    if "COL" in rules:
+        if not args.palette_symbol or not args.semantic_layer:
+            reviewer["COL-01"] = checked.pop("COL-01") + " (needs palette symbols and semantic layer)"
+        if not args.asset_catalog:
+            for rule in ("COL-02", "COL-04"):
+                reviewer[rule] = checked.pop(rule) + " (needs asset catalog)"
+    return checked, reviewer
 
 
 def load_sources(
@@ -1367,12 +1381,12 @@ def run_check(args: argparse.Namespace) -> int:
             )
 
     if "COL" in rules and args.asset_catalog:
-        findings.extend(
-            check_palette_catalog(
-                [Path(item) if Path(item).is_absolute() else project_root / item for item in args.asset_catalog],
-                project_root,
-            )
-        )
+        catalogs = [project_root / item for item in args.asset_catalog]
+        for catalog in catalogs:
+            if not catalog.is_dir():
+                print(f"error: missing asset catalog: {catalog}", file=sys.stderr)
+                return 2
+        findings.extend(check_palette_catalog(catalogs, project_root))
 
     findings = apply_waivers(findings, sources)
     findings.sort(key=lambda item: (item.path, item.line, item.rule))
@@ -1386,6 +1400,7 @@ def run_check(args: argparse.Namespace) -> int:
         for name, line in source.composition_hits
     ]
 
+    checked, reviewer = coverage(args, rules)
     if args.format == "json":
         payload = {
             "clean": not active,
@@ -1394,8 +1409,8 @@ def run_check(args: argparse.Namespace) -> int:
             "composition_exemptions": [
                 {"path": path, "composition": name, "line": line} for path, name, line in sorted(exempted)
             ],
-            "checked_rules": sorted(rule for rule in CHECKED if rule[:3] in rules),
-            "reviewer_rules": sorted(rule for rule in UNCHECKED if rule[:3] in rules),
+            "checked_rules": sorted(checked),
+            "reviewer_rules": sorted(reviewer),
         }
         print(json.dumps(payload, indent=2, sort_keys=True))
         return 1 if active else 0
@@ -1437,8 +1452,10 @@ def run_check(args: argparse.Namespace) -> int:
             )
         )
 
-    for line in coverage_note(rules):
-        print(line)
+    print("Coverage — a clean run means only these rules were checked:")
+    for label, entries in (("checked ", checked), ("reviewer", reviewer)):
+        for rule, detail in sorted(entries.items()):
+            print(f"  {label}  {rule} — {detail}")
 
     print(
         "ui-guard: {} findings, {} waived, {} exempt by composition, {} files scanned".format(
@@ -1518,7 +1535,7 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("files", nargs="*", help="Swift files to check")
     check.add_argument(
         "--changed-since",
-        help="Add files changed since this git ref (e.g. the feature's base SHA)",
+        help="Include tracked changes since this commit and nonignored untracked Swift files",
     )
     check.add_argument("--project-root", default=".", help="Project root for relative paths (default: .)")
     check.add_argument("--rules", default="LAY,COL", help="Rule families to run (default: LAY,COL)")

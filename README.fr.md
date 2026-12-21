@@ -7,7 +7,7 @@
 `figma-full-cycle` est une [compétence d’agent](https://code.claude.com/docs/en/skills) d’orchestration pour
 Claude Code et Codex. Fournissez-lui le lien vers le cadre parent d’une fonctionnalité dans Figma ; elle pilote
 tout le parcours, de la conception au code fusionné — spécification, ressources graphiques, interface, comparaison visuelle, adaptabilité, logique, revue —
-en huit étapes soumises à validation, avec un commit par étape et un manifeste versionné comme source de référence.
+en huit étapes soumises à validation, avec un manifeste versionné comme source de référence.
 
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![Intégration continue](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
@@ -58,15 +58,15 @@ Une simple consigne « implémente cet écran Figma » échoue de manière prév
 | L’agent invente un comportement produit absent d’une maquette statique | Chaque inconnue devient une question consignée ou un `TBD` explicite — jamais une supposition silencieuse |
 | L’agent ignore les conventions du projet en matière de chaînes de texte, de typographie ou de couleurs | Audit des conventions en lecture seule **avant** Figma et avant toute modification ; cinq clauses du contrat doivent être résolues pour valider chaque étape |
 | Les catalogues de localisation entiers et les données MCP brutes saturent la fenêtre de contexte | Outils auxiliaires bornés en lecture seule, lectures Figma ciblées, délégation à des sous-agents, preuves compactes dans l’état |
-| Un commit géant impossible à relire | Une étape = un commit, chacun soumis à une validation démontrée par une commande réelle |
+| Quand créer un commit ? | Choisir `manual` (par défaut), `confirm` ou `per-stage`. [`git_commit_mode`](skills/figma-full-cycle/references/local-commits.md) |
 | « Tout est au vert » annoncé sans rien exécuter | Les validations exigent des preuves : commande, heure, code de sortie, chemin de l’artefact |
-| Le travail de conception laisse la branche principale avec des modifications non enregistrées | La fonctionnalité dispose de sa propre branche et de son propre arbre de travail ; nettoyage uniquement après confirmation de la fusion |
+| Où travailler sur une tâche ? | Par défaut, `auto` reprend le travail au même endroit, crée une branche pour une nouvelle fonctionnalité si la branche principale est propre et isole les tâches parallèles dans des arbres de travail distincts. [`git_workspace_mode`](skills/figma-full-cycle/references/workspace-selection.md) |
 
 ## Le pipeline
 
 | # | Étape | Critère de passage (abrégé) |
 |---|---|---|
-| 0 | Arbre de travail — branche, secrets par liens symboliques, paramètres de compilation par défaut, compilation/tests de référence | État de référence enregistré, manifeste créé |
+| 0 | Choix du répertoire et de la branche, vérification des secrets et des paramètres, compilation et tests de référence | État de référence enregistré, manifeste créé |
 | 1 | Spécification + UI Plan — écrans, carte de navigation, inventaire des ressources graphiques, inventaire des textes | Spécification et `UI_PLAN.json` sur disque, réussite de `ui_plan.py --phase ui`, réponses aux questions bloquantes |
 | 2 | Ressources graphiques — importation selon l’inventaire des identifiants de nœuds | Compilation réussie, présence de chaque ressource vérifiée |
 | 3 | Implémentation de l’interface + structure initiale de l’architecture du projet | Preuves associées à UI Plan à jour, chaînes vérifiées, compilation réussie, chaque écran et chaque état terminés |
@@ -74,7 +74,7 @@ Une simple consigne « implémente cet écran Figma » échoue de manière prév
 | 5 | Comparaison visuelle — comparaison de chaque écran au cadre Figma fixé comme référence | Rapport sur disque, écarts corrigés et vérifiés de nouveau |
 | 6 | Adaptabilité — petits/grands écrans, modes clair/sombre, tailles de contenu, paramètres régionaux, clavier | Aucun contenu tronqué ni chevauchement, preuves conservées |
 | 7 | Logique métier + navigation à l’exécution + tests | Réussite de `ui_plan.py --phase production`, tests réussis, points TBD signalés |
-| 8 | Revue finale | Revue sans problème, aucune chaîne littérale indésirable exposée à l’utilisateur, point de contrôle propre enregistré dans un commit |
+| 8 | Revue finale | Revue sans problème, aucune chaîne littérale indésirable exposée à l’utilisateur, résultats finaux consignés |
 
 Deux propriétés rendent ce parcours viable en pratique :
 
@@ -88,6 +88,7 @@ Deux propriétés rendent ce parcours viable en pratique :
 - **Agent :** Claude Code ou Codex (un adaptateur associe chaque capacité à des noms d’outils concrets).
 - **Figma MCP** avec accès en lecture, et `FIGMA_ACCESS_TOKEN` au plus tard à l’étape 5.
 - **Python 3.9+** — bibliothèque standard uniquement, rien à installer via `pip install`.
+- Les opérations Xcode nécessitent **[Xcode 27.3](docs/research/xcode-27.md) ou version ultérieure** en local et en CI. Les captures et documents fournis peuvent être examinés sans installation locale de Xcode.
 - **Projet cible :** une application Xcode/SwiftUI. L’architecture est déterminée par la documentation du projet
   ou par une décision explicite de l’utilisateur. Documentation absente, ambiguë ou contradictoire → interroger l’utilisateur ;
   le code source et les compétences installées ne choisissent pas l’architecture. La décision et sa source sont
@@ -238,14 +239,14 @@ compétences avec le contexte du pipeline et importent le rapport et les preuves
 skills/
 ├── _figma-full-cycle-shared/         # ressources uniquement, sans SKILL.md
 │   ├── references/                  # acquisition Figma, contrats d’interface, contexte de validation
-│   └── scripts/                     # screenshot_diff.py, ui_guard.py, localization_context.py
+│   └── scripts/                     # screenshot_diff.py, ui_guard.py, localization_context.py, xcode_version.py
 │       └── tests/                   # suites de tests des captures d’écran et du garde-fou d’interface
 ├── figma-full-cycle/
 │   ├── SKILL.md                     # orchestration, état, questions, critères de passage
 │   ├── adapters/                    # correspondances des capacités de Codex et Claude Code
 │   ├── references/                  # découverte, UI Plan, pièges, intégration de l’appareil
 │   │   └── stages/                  # 5/6 sont des adaptateurs de transmission aux compétences complémentaires
-│   ├── scripts/                     # ui_plan.py, manifest.py et tests
+│   ├── scripts/                     # git_preflight.py, ui_plan.py, manifest.py et tests
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
 ├── swiftui-compact-layout/         # standalone compact layout, probes and measurements
@@ -336,7 +337,7 @@ réussie par écran font l’objet d’un examen visuel.
   de détection des secrets est exécutée avant chaque commit ; les valeurs ne sont jamais affichées.
 - **Aucune traduction inventée.** Les textes sources ne sont pas propagés vers d’autres paramètres régionaux sans politique de projet
   documentée ; la préparation à la traduction fait l’objet d’une validation distincte.
-- **La fusion relève de l’utilisateur.** Réussir l’étape 8 produit une branche prête pour une demande de fusion — jamais une fusion automatique.
+- L’étape 8 consigne la revue finale. Le push, l’ouverture d’une demande de fusion et la fusion nécessitent chacun l’accord de l’utilisateur.
 
 ## Adaptation à un autre agent
 

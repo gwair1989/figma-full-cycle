@@ -54,7 +54,7 @@ Permitted statuses:
 ### Typography baseline
 
 - Use the project's text styles, typography tokens and components first; map them to the Figma family/style/weight/size/line height/tracking. Do not write raw `.system(size:)`/`.custom(...)` when an equivalent token exists.
-- Follow the project's Dynamic Type rules. Add or verify AX content sizes and other accessibility-specific scaling only when the Accessibility contract requires it; never break existing scaling. For a custom font, use the scalable API the project has established.
+- Follow the resolved Dynamic Type policy below. Use the project's scalable font API where scaling is enabled. Preserve existing scaling when applying defaults to new UI.
 - Do not download or add a missing custom font without a confirmed file, a license and the project's registration mechanism. A missing required font → `conflict` before stage 3.
 - Where Figma and the design system disagree, use the permitted project token; record the difference explicitly in the contract and verify it visually.
 
@@ -65,6 +65,18 @@ Permitted statuses:
 - A project rule may make the baseline more specific (its own naming scheme, its own guard, its own token locations); it may not reintroduce inline literals or a second color system without an explicit documented decision recorded in the manifest.
 - When an exact Figma color conflicts with a semantic token, prefer the resolved project convention and document the expected visual difference for stage 5.
 
+#### App appearance
+
+Record mode, scope, source, implementation and any exceptions in the Colors row, independently of Accessibility. Check explicit user decisions and project documentation first, including any linked engineering profile. Inspect target settings, window configuration and existing overrides. Preserve existing apps' supported modes and user choices. Resolve conflicts before removing any support. A single feature or a dark illustration cannot establish an app-wide policy.
+
+For a new app without an explicit choice, use confirmed app-wide design variants. Before Figma access, mark a no-design default as provisional. Revisit it in stage 1 using the scoped design evidence, including when preparation recorded a provisional default. Standalone inspections evaluate the existing policy without changing settings.
+
+| Mode | New app design | System Light → app | System Dark → app |
+| --- | --- | --- | --- |
+| `light` | Light only or no design | Light | Light |
+| `dark` | Dark only | Dark | Dark |
+| `system` | Both variants | Light | Dark |
+
 ### Images baseline
 
 - Read-only validators inspect existing image conventions and resources; they do not import or
@@ -73,16 +85,16 @@ Permitted statuses:
   follow its full flow and the import rules below. Missing importer blocks that fix, not inspection.
 - Follow the project's catalog, naming, namespace, generated accessor, rendering intent and variant conventions first.
 - Keep vectors as vectors; export bitmaps and effects from the exact node as a verified 3× raster and build correct 1×/2×/3× slots. Never use an inspection screenshot as a production asset.
-- Do not collapse light/dark, language-direction, device or other non-accessibility variants. Import high-contrast and other accessibility-specific variants or labels only when Accessibility scope is active; pass that restriction into `import-figma-assets`. Verify `Contents.json`, sizes and transparency, qualified-name conflicts, the build and the visual result.
+- Do not collapse light/dark, language-direction, device or other non-accessibility variants. Import high-contrast and other accessibility-specific variants or labels only when the corresponding adaptation is required; pass that restriction into `import-figma-assets`. Verify `Contents.json`, sizes and transparency, qualified-name conflicts, the build and the visual result.
 - Additionally keep the `figma-full-cycle` guardrails: sanitize names and paths, enforce size limits, check SVGs for scripts and external references, and remove the frame's baked-in background before the imageset.
 
 ### Accessibility baseline
 
-- Activate Accessibility scope only on an explicit requirement from applicable project documentation or a direct request from the user. Figma annotations, generic WCAG recommendations from sub-skills and similar call sites never activate scope by themselves.
-- Without an explicit requirement, set `skill-fallback` and record the decision `no-add`: no new accessibility labels/hints/traits/actions/identifiers, no separate accessibility copy, no accessibility-specific image or color variants, no AX/VoiceOver/Reduce Motion/increased-contrast checks, and no accessibility-specific UI changes.
-- Under `no-add`, preserve the system semantics of standard controls and any accessibility behavior that already exists; never remove or degrade it.
-- When scope is active, implement only the project's documented requirements: permitted APIs and components, identifier naming, VoiceOver and focus order, Dynamic Type/AX, contrast, motion and touch targets. Route new accessibility copy through the resolved Strings contract.
-- Pass the resolved Accessibility contract to every UI and review sub-skill as a scope restriction. Their generic recommendations cannot widen `no-add`.
+1. Read the applicable project instructions and follow links to the accessibility policy, engineering profile, typography and UI testing rules. Resolve each choice separately from explicit project requirements and user decisions. Apply defaults only to missing choices. Code, Figma annotations and generic recommendations do not enable a feature.
+2. In the full cycle, **UI-test identifiers are allowed by default**. Honor explicit restrictions. Within authorized UI work, add or reuse stable, nonlocalized `accessibilityIdentifier` values where UI tests need them. Never put a test ID in a spoken label. Permission alone does not require tagging every control or running VoiceOver checks.
+3. **All accessibility adaptations default to off**, including Dynamic Type, VoiceOver, increased contrast, Reduce Motion, Reduce Transparency, Bold Text, Differentiate Without Color and alternative input. Only implement and check explicitly enabled adaptations. Route required spoken copy through the Strings contract. Preserve native semantics, existing identifiers and existing accessibility behavior. Never disable system services.
+4. With Dynamic Type off, keep new app-owned text at the design size using the project's typography baseline (default `.large`). During the full cycle, check that representative fixed text stays the same size at smaller, baseline and accessibility settings. Preserve existing scaling in other UI. Standalone reviews keep their requested scope and do not change UI based on defaults alone.
+5. Record identifier permission separately from adaptation states in the Accessibility row. Use `skill-fallback` when no choice is explicit. For partial policies, record the sources and which choices defaulted. Pass the resolved row to implementation, testing and review. For example, enabling VoiceOver alone leaves Dynamic Type off and test identifiers allowed.
 
 ## 3. Resolve discrepancies
 
@@ -90,7 +102,7 @@ Permitted statuses:
 2. For naming, API, file format and placement, prefer the more specific project convention over the skill's generic default.
 2a. Documentation outranks code precedent. Existing call sites are evidence of practice, never permission to repeat a pattern documentation marks legacy or forbidden; `inferred-from-code` applies only where documentation is silent for the whole area.
 2b. When two project documents state different rules for the same area — for example a general architecture document and a dedicated policy document — record `conflict` and ask. Silently preferring the more recent, the more specific or the first one found is forbidden; a stale general document is exactly how a superseded policy keeps being applied.
-3. Apply the skill's safety, integrity and validation guardrails in addition; project silence does not waive them. Accessibility is the explicit scope exception: silence means the `no-add` baseline.
+3. Apply the skill's safety, integrity and validation guardrails in addition; project silence does not waive them. Resolve missing Accessibility choices using the defaults above.
 4. If project documentation contradicts itself or demands breaking a mandatory guardrail, set `conflict`, list both sources in one question, and stop before the first affected stage.
 5. Once resolved, record the outcome in the manifest so that a worker or subagent receives an already-resolved contract instead of choosing a convention on its own.
 
@@ -104,6 +116,6 @@ re-read the relevant sources and invalidate affected evidence when they changed.
 
 Record the base SHA and `checked_at`, and every source as `path#section @ <digest>` — the first 12 hex characters of its SHA-256, from `scripts/manifest.py digest`. For Strings, additionally store `STRINGS_BASE_SHA`, the compact inventory summary and the feature keys.
 
-On resume, `scripts/manifest.py verify-sources` re-hashes those sources and reports per area `unchanged` / `CHANGED` / `unrecorded`. That is how "check the sources for changes" is done without reading them again: an unchanged area reuses the decision already in the manifest, and only a changed one is re-read. `unrecorded` is always re-read. Record every source found for an area, not only the main one — a digest over a partial list reports `unchanged` while the document that actually moved was never listed.
+On resume, `scripts/manifest.py verify-sources` re-hashes those sources and reports per area `unchanged` / `CHANGED` / `unrecorded`. Reuse unchanged decisions except for legacy rows missing the Colors appearance mode or the separate Accessibility identifier policy. Resolve those rows against current documentation even if their digests match. `unrecorded` is always re-read. Record every source found for an area, not only the main one — a digest over a partial list reports `unchanged` while the document that actually moved was never listed.
 
 Then, for the areas that did change: changed Strings documentation → re-resolve the contract; changed catalogs or settings → inventory + lookup for feature keys only. A change in Strings/Typography/Colors/Accessibility marks the corresponding rows of stages 3/5/6 `stale`; a change in Images marks the corresponding stage 2 assets and the stage 5 visual comparison `stale`. A change in Layout documentation, the reference canvas, the supported device set or the scaling API marks the affected screens of stages 3/5/6 `stale`.

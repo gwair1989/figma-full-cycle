@@ -9,18 +9,22 @@ Import production artwork from an exact Figma node into an existing Xcode asset 
 
 ## Follow the required flow
 
+For Xcode operations verify Xcode 27.3+ in the selected environment, locally and on CI. Reuse current version evidence or check `xcodebuild -version`. Report an older or unknown toolchain and continue independent inspection.
+
+Inside `figma-full-cycle`, route all reads, MCP downloads and export retries through the main thread's [single reader](../_figma-full-cycle-shared/references/figma-mcp-acquisition.md#single-reader). Reuse current evidence for the exact node and requested format. Delegated asset work uses local files and reports any gaps to the caller.
+
 1. Load the Figma workflow skill your agent's catalog actually registers before calling Figma tools, and follow its required context-first workflow. Take the name from the live catalog, not from memory; inside `figma-full-cycle`, reuse the `design-to-code-workflow` binding already recorded in the capability ledger. Tool names below (`get_design_context`, `get_screenshot`, `download_assets`) are the Figma MCP defaults — use the actual registered names when the server prefixes or renames them.
 2. Inspect the repository before downloading anything:
    - Locate the relevant `.xcodeproj` or `.xcworkspace`, target, platform, and existing `Assets.xcassets` catalogs.
    - Before changing project configuration, inspect its internal format: property-list `.pbxproj`
-     or JSON `.xcproj` (supported by Xcode 27+, default for new projects in 27.2). The outer bundle
+     or JSON `.xcproj`. The outer bundle
      remains `.xcodeproj`. Verify the selected editor supports that format; do not run a legacy
      parser over JSON, create a second configuration, or migrate formats just to import an asset.
      Editing an already assigned catalog may need no project-file change. See
      [Apple's format guide](https://developer.apple.com/documentation/xcode/updating-your-xcode-project-configuration-file-format).
    - Follow the project's existing asset naming, rendering-mode, namespace, and code-access conventions.
    - Search all catalogs assigned to the target for the intended qualified asset name. Treat namespace-providing groups as part of the runtime name.
-3. Fetch the exact Figma node with `get_design_context`. If truncated, fetch metadata and then the smallest exact node. Fetch `get_screenshot` before downloading assets.
+3. Obtain the exact node's design context. If truncated, use metadata to select the smallest exact node. Verify the node screenshot before downloading assets. In the pipeline, reuse an adequate embedded or cached screenshot. Otherwise request `get_screenshot`.
 4. Classify each production asset as vector, raster, or mixed before exporting it.
 5. Download only the exact assets used by the implementation. Never use the inspection screenshot as a production asset.
 6. Create or update the image set, reference its catalog name from UI code, build the affected target, and compare the result with the Figma screenshot.
@@ -109,7 +113,7 @@ Reuse generated asset-symbol accessors when the project enables them. Preserve t
 - Confirm raster dimensions have an exact 1:2:3 relationship and retain transparency when present.
 - Confirm vectors remain a single vector representation.
 - Confirm no conflicting qualified asset name exists in another catalog assigned to the target.
-- Build the affected scheme or target and resolve asset-catalog warnings or errors.
+- Use the caller’s selected build route or follow user and project commands before optional providers. Build the affected scheme or target and resolve asset-catalog warnings or errors.
 - Compare the rendered UI with the exact Figma screenshot at relevant appearances and device scales.
 - Remove temporary downloads after successful verification.
 

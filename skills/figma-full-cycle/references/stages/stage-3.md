@@ -17,9 +17,9 @@ Consume the validated UI Plan and resolved Project architecture contract.
 
 Per area:
 
-- **Strings** — implement in one batch and run one documented extraction/generation/project-build cycle plus a key-level `diff`/`validate`.
+- **Strings** — follow the [batched workflow](../../../_figma-full-cycle-shared/references/strings-workflow.md) on direct entry. When applicable implement in one batch and run one documented extraction/generation/project-build cycle plus a key-level `diff`/`validate`.
 - **Typography** — only through the project's resolved contract.
-- **Accessibility** — only on an explicit requirement.
+- **Accessibility** — follow the resolved text sizing and identifier rules. Add stable identifiers where UI tests need them and the policy allows them. Implement only enabled adaptations.
 - **Colors** — the resolved Colors contract and rules COL-01…COL-09: the view references a semantic token, never a palette entry or an inline literal in any form, and a value with no token is a question, not an improvisation.
 - **Layout** — the resolved Layout contract and rules LAY-01…LAY-13: native flexible layout, no fixed reference canvas/global scale, no static offset layout, no screen-sized rounded mask, and no overflow artwork sizing the root stack, however the design-to-code output arrives.
   For a requested compact variant or confirmed overflow on a screen intended to fit without
@@ -35,12 +35,14 @@ Per area:
   Implement its UI inputs and animated page changes here, including in `ui-first`; only business
   effects and routes outside the pager wait for stage 7.
 
-For supported toolchains, use [Preview evidence](../../../_figma-full-cycle-shared/references/xcode-capabilities.md#preview-evidence)
+For live previews, use [Preview evidence](../../../_figma-full-cycle-shared/references/xcode-capabilities.md#preview-evidence)
 to group deterministic fixture states and verify selected render destinations. Preview providers
 are independent of the builder; keep LAY-11's required smallest/largest source previews. Before
 editing target membership/settings, follow the same reference's **Project configuration** section.
 For an observed performance or async failure, use its optional **Diagnostics and targeted tests**
 path; successful preview rendering does not replace the build gate.
+
+Use local fixtures to inspect each distinct confirmed visual state from the [screen review](stage-1.md#screen-states-and-transitions) in a preview or simulator. Record observed content and visible actions for reuse in stages 5 and 6 wherever the evidence meets their requirements. For states with no frame, verify against documented expectations and distinguish this from a Figma comparison. Keep untested transitions pending for stage 7.
 
 ## Fallback
 
@@ -55,17 +57,11 @@ path; successful preview rendering does not replace the build gate.
 - Component and token targets verified in the project.
 - Expected Strings keys verified.
 - Build succeeds.
-- Every screen and state is `done`.
+- Every confirmed screen and visual state is implemented, inspected and marked `done`. A visual result alone cannot close a pending behavior check.
 - For each pager, source inspection and a runtime walkthrough confirm the recorded page states,
   inputs and animation, synchronized indicator and stationary shared elements. Record actions and
   observed results; a still screenshot or clean UI guard run does not prove paging behavior.
 - Record the applicable runtime checks for keyboard dismissal and tab bar transitions from the
   [layout verification rules](../../../swiftui-adaptive-layout/references/layout-rules.md#3-verification).
 - No resolved UI convention bypassed.
-- LAY-01…LAY-13 and COL-01…COL-05 detections run over the feature's changed files — or the project's own color guard with its documented invocation — and come back clean or waived in the manifest:
-
-  ```bash
-  python3 <shared-root>/scripts/ui_guard.py check --project-root . --changed-since <BASE_SHA> --reference-canvas <W>x<H> --asset-catalog <path/to/Assets.xcassets>
-  ```
-
-  The mechanical half only. Record the command, its `UI_GUARD_CLEAN` / `UI_GUARD_DIRTY` marker and the coverage note as gate evidence, and check the rules the run lists as `reviewer` by hand — a clean run is exactly as wide as that note.
+- Run the layout and color checks under [COL-10](../../../_figma-full-cycle-shared/references/colors-contract.md#col-10--the-gate-is-a-real-detection-run). Review uncovered rules and record clean or waived outcomes for LAY-01…LAY-13 and COL-01…COL-09. Keep pending runtime evidence open for stage 6.

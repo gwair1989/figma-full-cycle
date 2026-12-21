@@ -11,14 +11,13 @@ From a link to the **parent frame of a feature in Figma**, generates a **written
 (stage 1, before any implementation): screen list, navigation map, per-screen asset inventory and a
 draft checklist of implementation tasks.
 
-**Three artifacts in one md:** (1) the screen spec following the template, (2) the asset inventory
-(node-ids for `import-figma-assets`), (3) the implementation task checklist for stage 3.
+Cover the screen spec, the asset inventory (node IDs for `import-figma-assets`) and the implementation task checklist for stage 3. In **handoff only** mode return these findings to the caller without writing a file. Otherwise produce one Markdown document.
 
 **Spec only. Do NOT write code or UI (stage 3), and do NOT import assets (stage 2).** Product decisions
 (whether a field is required, API vs static data, final navigation) are **never invented** — they go
 to "Open questions / assumptions".
 
-Template: `templates/SPEC.template.md` (canonical structure).
+Use [the template](templates/SPEC.template.md) as the document structure for default Markdown output and as a coverage checklist for a handoff.
 
 ## Prerequisites
 
@@ -31,6 +30,8 @@ Template: `templates/SPEC.template.md` (canonical structure).
   `fileKey` and `node-id`.
 - Optional: feature name (otherwise taken from the frame name), output path (default
   `docs/<FEATURE>_SPEC.md`), an explicit architecture decision from the user for this feature.
+- Inside the full cycle, use the caller's selected output mode and existing requirements. In handoff only mode, the caller owns all project writes.
+- Inside `figma-full-cycle`, the [single reader](../_figma-full-cycle-shared/references/figma-mcp-acquisition.md#single-reader) supplies all Figma evidence. Reuse the parent's preflight map and cached child context. Delegates return gaps to the main thread without making MCP calls.
 
 ## Resolve the architecture
 
@@ -48,8 +49,9 @@ Record the selected architecture and its source (`path#section` or user decision
    flow, read [Single-flow pagers](../swiftui-adaptive-layout/references/layout-rules.md#single-flow-pagers)
    from the bundled `swiftui-adaptive-layout` skill. Record one pager's ordered page states,
    shared/changing regions, selected-page owner, inputs, animation and their provenance in the spec.
-   Take one `get_screenshot` per unique screen and each visually distinct pager state; call
-   `get_design_context` only where copy, colors, dimensions or structure are actually needed.
+   Obtain a screenshot for each unique screen and visually distinct pager state. In the pipeline,
+   use scoped design context first and request a separate screenshot only when existing evidence
+   is missing, stale or inadequate. For standalone specs, fetch only the context and screenshots needed.
 4. **Fill the template block per screen:**
    - **Text entry:** for screens with editable text, choose and record dismissal using
      [Keyboard dismissal](../swiftui-adaptive-layout/references/layout-rules.md#keyboard-dismissal).
@@ -67,11 +69,10 @@ Record the selected architecture and its source (`path#section` or user decision
    [tab bar visibility and return actions](../swiftui-adaptive-layout/references/layout-rules.md#tab-bar-visibility-on-push-and-pop).
 6. **Copy typos** — find them (e.g. "Add animail", "Galery"), mark `⚠️ typo`, and note "the code uses
    the corrected string through the centralized copy mechanism".
-7. **Open questions / assumptions** — collect everything the design cannot answer: required fields,
+7. **Open questions / assumptions** — collect what remains unresolved after checking requirements, user decisions and design evidence, including required fields,
    source of reference data (API vs static), field dependencies, what ships as a stub, back
    behavior, exit point.
-8. **Write** `docs/<FEATURE>_SPEC.md` from `templates/SPEC.template.md` (Write). Return the path plus
-   a short summary (screen count, asset count, open question count).
+8. **Deliver.** For handoff only, return structured findings with source references, proposed scenarios and unresolved questions. Stop before any file write. For Markdown output, update the selected path in place, preserving existing decisions and unrelated edits. Return its path and the screen, asset and open question counts.
 
 ## Quick Reference — Figma MCP
 
@@ -87,16 +88,16 @@ At stage 1 assets are **inventoried only** (node-id + classification). Downloadi
 
 ## Guardrails
 
-- **Never invent product decisions.** Anything the design does not state goes to "Open questions" as
-  a `TBD`, not into the spec as a fact. Record the referenced layout defaults as UI
+- **Never invent product decisions.** Keep unresolved behavior in "Open questions" as
+  a `TBD`. Record the referenced layout defaults as UI
   implementation decisions. Attribute observed behavior to its actual source.
-- **Spec only:** no code, no asset import, no project edits beyond the single md file.
+- **Spec only:** no code or asset import. Write only the selected Markdown file in document mode. Handoff only is read-only.
 - **Output language follows the user's language** — the language of the request, unless the user asks
   for another. Structural markers stay as the template defines them so downstream stages can parse
   the document.
 - **Copy:** the spec carries corrected strings, design typos are flagged, and typos never leak into
   the "strings for code" section.
-- Follow project rules (AGENTS.md / CLAUDE.md): never touch the baseline or sibling worktrees.
+- Follow project rules (AGENTS.md / CLAUDE.md): write only in the selected project checkout and preserve the recorded base.
 
 ## Common Mistakes
 

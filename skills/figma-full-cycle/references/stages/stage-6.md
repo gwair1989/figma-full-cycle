@@ -11,10 +11,12 @@ shared-rule references, evidence paths, fallbacks and completion criteria.
 
 - Supply spec/UI Plan screen-state mapping and edge invariants, deployment target, resolved UI
   contracts, artifact root, capture/build bindings and current Adaptivity matrix.
+- On a repeat pass, identify [affected cases](../rechecking-results.md) including shared consumers. Repeat only rows needing new evidence and retain applicable reviewed rows in the complete matrix.
+- With Dynamic Type off, include the bounded fixed-text check from the Accessibility baseline for new text. Reuse applicable evidence. Run adaptation checks only for the corresponding enabled features.
 - Reuse pinned design evidence when available; direct review without a mock is supported.
   Supply requested Physical device checks separately; a phone covers only its own rows.
 - Request in-scope fixes under existing feature authorization. Only the orchestrator writes its
-  manifest, invalidates dependent comparison/physical rows and commits.
+  manifest, invalidates dependent comparison/physical rows and applies the selected local commit mode.
 - Import the full required matrix, report, reviewed evidence, measurements, actual mechanical
   markers or fallback reasons, and translation readiness.
 
@@ -37,5 +39,4 @@ existing matrix with fresh evidence. The compact result cannot close the matrix 
 
 The companion's completion criteria must pass for every required row. Record its report and gate
 evidence; required failed, blocked, unexecuted or stale rows keep the stage open. Missing companion
-is a capability blocker. After success apply the orchestrator's ui-first pause when selected;
-the companion does not decide whether to start business logic.
+is a capability blocker. Pause after success only if the current mode is still `ui-first`. Continue to stage 7 in `full` mode, including after repeat checks.

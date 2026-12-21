@@ -132,7 +132,7 @@ if [ "$UNINSTALL" -eq 0 ]; then
   case " ${SKILLS[*]} " in
     *" figma-full-cycle "*|*" figma-design-compare "*|*" swiftui-adaptivity-check "*)
       INSTALL_SHARED=1
-      for resource in scripts/screenshot_diff.py scripts/ui_guard.py scripts/localization_context.py \
+      for resource in scripts/xcode_version.py scripts/screenshot_diff.py scripts/ui_guard.py scripts/localization_context.py \
         references/validation-context.md references/project-ui-conventions.md \
         references/layout-adaptivity-contract.md references/colors-contract.md \
         references/strings-workflow.md references/figma-mcp-acquisition.md \

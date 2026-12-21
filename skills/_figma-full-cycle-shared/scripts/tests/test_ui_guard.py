@@ -1253,6 +1253,37 @@ class TestWaiversAndPlumbing(GuardTestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("WIDTHxHEIGHT", result.stderr)
 
+    def test_changed_since_includes_new_swift_files_and_respects_git_ignores(self) -> None:
+        git = ["git", "-C", str(self.root), "-c", "user.name=Test", "-c", "user.email=t@example.com",
+               "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"]
+        subprocess.run(git + ["init", "-q"], check=True)
+        self.write(".gitignore", "Ignored/\n")
+        subprocess.run(git + ["add", ".gitignore"], check=True)
+        subprocess.run(git + ["commit", "-qm", "base"], check=True)
+        broken = 'struct V: View { var body: some View { Text("test").position(x: 1, y: 2) } }'
+        self.write("App/Экран 1.swift", broken)
+        self.write("Ignored/Skip.swift", broken)
+        self.write("App/Stage.swift", CLEAN_VIEW)
+        subprocess.run(git + ["add", "App/Stage.swift"], check=True)
+
+        result = self.check("--changed-since", "HEAD", "--format", "json")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["files_scanned"], 2)
+        self.assertEqual([(item["path"], item["rule"]) for item in payload["findings"]],
+                         [("App/Экран 1.swift", "LAY-04")])
+        self.assertEqual(self.check("--changed-since", "missing-ref").returncode, 2)
+
+    def test_unconfigured_palette_checks_require_review(self) -> None:
+        self.write("View.swift", CLEAN_VIEW)
+        result = self.check("View.swift", "--format", "json")
+        payload = json.loads(result.stdout)
+        for rule in ("COL-01", "COL-02", "COL-04"):
+            self.assertNotIn(rule, payload["checked_rules"])
+            self.assertIn(rule, payload["reviewer_rules"])
+        self.assertIn("COL-05", payload["checked_rules"])
+        self.assertEqual(self.check("View.swift", "--asset-catalog", "Missing.xcassets").returncode, 2)
+
     def test_changed_since_reads_the_git_diff(self) -> None:
         git = ["git", "-C", str(self.root)]
         subprocess.run(git + ["init", "-q"], check=True, capture_output=True)

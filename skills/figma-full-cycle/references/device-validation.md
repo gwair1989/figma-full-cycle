@@ -2,6 +2,10 @@
 
 Read only when the user or project requirements call for physical iPhone checks in stages 5–7. Simulator-only work does not activate this path. The bundled `device-usage` is also an independent entry point: it needs neither Figma nor a pipeline manifest when invoked by itself.
 
+Read the saved project mode separately from visual regression. In `simulator-only`, record hardware gaps without phone access. In `on-demand`, identify requested or hardware-dependent cases. In `required`, keep the agreed physical routes open until verified. Honor an explicit run override and report unmet project requirements.
+
+Confirm the authorized phone, build, routes and data scope. Reuse existing permission for the same work. A saved mode or connected phone grants no access. Require permission for installation, replacement, new permissions, purchases or sensitive actions. Never delete user data. Continue independent checks when access is missing. Reuse authorized manual evidence if the project permits it.
+
 ## Bind and prepare
 
 1. Resolve the bundled `device-usage` skill through the live catalog, retaining any plugin namespace, and record it as `physical-device-control`. Load its `SKILL.md` and the references it routes to. If it is not installed, report the missing capability for the physical checks; unrelated simulator work can continue.

@@ -2,7 +2,7 @@
 
 ## Connecting Device Hub
 
-Device Hub is available in Xcode 27+. During setup or a channel failure, check versions, pairing, and capabilities using [device-hub.md](device-hub.md). Select the physical iPhone, verify its model/OS, and click **View Screen**. A nearby Simulator does not mean the phone is selected. If the visible area is limited, use the full window and **Zoom to Fit**.
+During setup or a channel failure, check versions, pairing, and capabilities using [device-hub.md](device-hub.md). Select the physical iPhone, verify its model/OS, and click **View Screen**. A nearby Simulator does not mean the phone is selected. If the visible area is limited, use the full window and **Zoom to Fit**.
 
 Hub supports interaction with the canvas and physical device. Unlike Mirroring, it does not require the phone to remain locked. If the canvas shows a lock screen, the owner unlocks the device normally; Home does not replace authentication. The phone may remain locked after exiting Mirroring.
 
@@ -51,7 +51,7 @@ For each required gesture, maintain three independent columns. Record versions a
 | Key and scroll combination | For Mirroring, Apple describes holding Shift while scrolling | Only if the API expresses a held key/modifier throughout the scroll | Sequential press/release followed by scroll does not verify the combination |
 | Touch and hold / double-tap | Click-and-hold / double-click | In compatible Mac CUA: `click([x,y], {durationMs: ...})` / `{clickCount: 2}` | Check the menu/state; click duration does not add duration/path to drag |
 
-In Xcode 27, Apple describes a hybrid model: a click produces `UITouch.TouchType.direct`, the wheel produces `UIEvent.EventType.scroll`, and trackpad pinch/rotate produces `UIEvent.EventType.transform`. A working drag and failing wheel can therefore be expected to differ. For pointer scenarios, check whether **Device → Simulate Trackpad or Mouse** is available for the selected target; do not compensate for its absence with an invented command. Xcode 27's two-finger-touch limitation has a version-specific exception in 27.2 for supported touch input through Sidecar or a MacBook with Touch; see [capability differences](device-hub.md#xcode-272-capability-differences). This does not add multi-contact gestures to an ordinary CUA API.
+In Xcode 27, Apple describes a hybrid model: a click produces `UITouch.TouchType.direct`, the wheel produces `UIEvent.EventType.scroll`, and trackpad pinch/rotate produces `UIEvent.EventType.transform`. A working drag and failing wheel can therefore be expected to differ. For pointer scenarios, check whether **Device → Simulate Trackpad or Mouse** is available for the selected target; do not compensate for its absence with an invented command. For two-finger input see [Device Hub controls](device-hub.md#device-hub-controls). Use Option-drag only with a verified modifier-drag capability.
 
 A `pressKey` duration, two parallel commands, or an unknown key alias do not by themselves prove overlapping events. Do not guess undocumented aliases or replace CUA with hidden event injection. Apple sources describe Hub's hybrid input model; actual UIEvent/UITouch events inside a third-party app are unknown without instrumentation. See [Xcode 27 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes) and [TN3210](https://developer.apple.com/documentation/technotes/tn3210-optimizing-your-app-for-iphone-mirroring).
 
@@ -92,13 +92,13 @@ First open the field, confirm focus/readiness through observation, then type. A 
 
 If typeText produces no visible text, test an ordinary key once through pressKey in a safe empty draft. In Hub, separately check **Capture Keyboard** using current AX; this toggle is not a universal fix. Delete the diagnostic character and cancel the draft; restore any temporary Capture Keyboard change to its initial state.
 
-On 27.2, **Secure Keyboard Entry** and **Capture Keyboard** cannot be active together. Inspect
+Check whether **Secure Keyboard Entry** excludes **Capture Keyboard**. Inspect
 their current state before attributing a routing failure to the app; use a compatible input path
 and preserve the user's protection settings.
 
 After switching full ↔ compact, reconfirm Capture Keyboard: changing windows may reset it to off. A previous on state and a banner in another window do not confirm current routing. If compact AX does not expose the toggle, check it in the full window and verify key delivery in the window used for the test.
 
-Distinguish **Keyboard Capture**, **Simulate Hardware Keyboard**, and **Toggle Software Keyboard** in Device → Keyboard. The first routes Mac keys, the second simulates a connected hardware keyboard, and the third controls software-keyboard visibility. Capture being off outside a text-input scenario is not a configuration error. On affected versions, the software keyboard may take up to two minutes to appear after Hardware Keyboard is disabled; Apple lists a fix in 27.2 beta 2. Do not change the text field or restart the AUT solely because of this symptom.
+Distinguish **Keyboard Capture**, **Simulate Hardware Keyboard**, and **Toggle Software Keyboard** in Device → Keyboard. The first routes Mac keys, the second simulates a connected hardware keyboard, and the third controls software-keyboard visibility. Capture being off outside a text-input scenario is not a configuration error.
 
 If an ordinary key works but Hub intercepts a shortcut, inspect the documented `hostKeybindingPolicy` setting in the `com.apple.dt.Devices` **container**. Read-only: `defaults -container com.apple.dt.Devices read com.apple.dt.Devices hostKeybindingPolicy`. A missing key means no explicit override, not an established value of 0. Apple describes values 0 (rich shortcuts), 1 (minimal while interacting with the device), and 2 (minimal shortcuts). A change requires justification and recording the previous override or its absence; do not apply it globally as a universal fix. With multiple device windows, account for issue `177181719` from the [version-specific notes](device-hub.md#checking-known-issues-by-version).
 
@@ -149,7 +149,7 @@ For Hub, after checking geometry/menu/target, repeat one content drag; after a n
 
 If Hub's Mac controls work and the image is visible, but an ordinary app click **and system Home** produce no transition, scroll trials do not yet characterize an individual carousel.
 
-Compare the version and idle time with issue `182695157` / `FB23873443`: Apple lists a fix for touch/button input loss after inactivity in Xcode 27.2 beta 2. On an older version, this is a testable hypothesis, not an established cause; save timing and control results. See the [version check](device-hub.md#checking-known-issues-by-version).
+Record idle time and [check the installed version](device-hub.md#checking-known-issues-by-version) before recovery.
 
 When Computer Use is available, the agent performs this procedure itself, without requesting renewed confirmation for these actions within the current run. Do not stop at advice when the agent can control Hub. Use the current CUA contract, fresh AX/screenshots, and observed controls; observe the result after each action.
 

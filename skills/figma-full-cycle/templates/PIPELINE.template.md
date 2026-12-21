@@ -1,18 +1,25 @@
 # <FEATURE> — Pipeline manifest
 
-> The full cycle's source of truth. Only the main thread of the `figma-full-cycle` skill writes here.
+> Pipeline progress and verification evidence. Only the main thread of the `figma-full-cycle` skill writes here.
 > pipeline_schema_version: 17
 > run_id: <RUN_ID> <!-- date+slug; new on a fresh start, preserved across resume -->
 > Figma: <FIGMA_URL>
 > Figma pin: fileKey=<KEY> node=<NODE> version=<VERSION_OR_HASH> checked_at=<TS>
 > Base: <BASE_BRANCH> @ <BASE_SHA>
-> Branch: feature/<FEATURE>
-> Spec: docs/<FEATURE>_SPEC.md
+> Git workspace: git_workspace_mode=<auto|current|branch|worktree> override=<none|auto|current|branch|worktree> source=<user|project|default> effective=<current|branch|worktree>
+> Local commits: git_commit_mode=<manual|confirm|per-stage> effective=<manual|confirm|per-stage> source=<user|project|default>
+> Branch: <ACTUAL_BRANCH>
 > UI Plan: docs/<FEATURE>_UI_PLAN.json schema=1 sha256=<SHA256> validated_at=<TS> phase=<ui|production> status=<todo|valid|stale>
 > Mode: <full | ui-first (stop before logic, waiting for requirements)>
 > Readiness: <production-ready | prototype/UI-only (user's choice) | TBD>
 > Shared resources: <shared-root> = installed sibling _figma-full-cycle-shared (not a skill)
 > Runtime (gitignored, never in a PR): docs/<FEATURE>_PIPELINE.local.md
+
+## Requirements sources
+
+> Spec: <active requirements paths and sections or stable record IDs>
+> Workflow: <project workflow or fallback Markdown> | Change: <ID or path> | Accepted behavior: <reference or new feature>
+> Requirements check: <project command or review procedure and evidence>
 
 ## Capability ledger (preflight)
 
@@ -30,7 +37,7 @@
 | `layout-color-guard` | `<project guard / shared ui_guard.py>` | `script / <project / repo-internal>` | | `todo` | 3, 8 |
 | `manifest-read` | `scripts/manifest.py` | `script / repo-internal` | pinned | `ready` | resume, 1–8 |
 | `screenshot-geometry` | `<shared-root>/scripts/screenshot_diff.py` | `script / repo-internal` | pinned (needs `sips`) | `todo` | 5, 6 |
-| `design-source-read` | | `mcp-tool / vendor-official` | | `todo` | 1, 2, 3, 5 |
+| `design-source-read` | | `mcp-tool / vendor-official` | | `todo` | 1, 2, 3, 5, 8 |
 | `design-to-code-workflow` | | `<skill / mcp-resource> / <vendor-official / third-party>` | | `todo` | 1, 3 |
 | `platform-design-translator` | | | | `todo` | 3 |
 | `platform-ui-idiom` | | | | `todo` | 3, 4 |
@@ -40,11 +47,11 @@
 | `visual-comparison` | `figma-design-compare` | `skill / repo-internal` | pinned | `ready` | 5 |
 | `adaptivity-check` | `swiftui-adaptivity-check` | `skill / repo-internal` | pinned | `ready` | 6 |
 | `code-review` | | | | `todo` | 8 |
-| `build-run` | | | | `todo` | 0, 3, 5–8 |
+| `build-run` | <selected build, test, launch and verification commands> | <project / wrapper / MCP / CLI> | <instruction source, supported operations and fallback reason if applicable> | `todo` | 0, 2–8 |
 
 Statuses: `ready / degraded / fallback / blocked / stale`. A stage does not start while one of its roles is `blocked` or `stale`. `degraded` and `fallback` do not block, but the affected gate evidence says so. Alternates that lost the selection go in the evidence cell, never as a second binding.
 
-Bundled skill identities use the exact registered invocation name, including plugin namespaces. Add a `physical-device-control` row bound to `device-usage` only when physical iPhone checks are requested; its absence is not a simulator-only blocker.
+Bundled skill identities use the exact registered invocation name, including plugin namespaces. Add a `physical-device-control` row bound to `device-usage` only for physical iPhone checks in scope; its absence is not a simulator-only blocker.
 
 Add `preview-render`, `simulator-ui`, `debugger`, `localization-edit` and
 `performance-diagnostics` rows only when relevant, per capability discovery. Record independent
@@ -64,7 +71,7 @@ build success does not prove preview/input capability.
 | Asset path | `<exact-bytes download / temporary URL + HTTP client>` | | `<ready / degraded / blocked>` |
 | Write mode | `disabled` | | `ready` |
 | Stage 5 credential | `<FIGMA_ACCESS_TOKEN present / absent>` | presence only | `<ready / stage-5 blocker>` |
-| Call budget / rate limit | | | `<ready / degraded>` |
+| Call budget / rate limit | Main thread only, one outstanding call | `<reported budget or unknown, paused operation/node and retry time if limited>` | `<ready / degraded / blocked>` |
 
 ## Project architecture contract (preflight)
 
@@ -82,25 +89,25 @@ Only `resolved-from-docs` or `resolved-from-user` permits architecture-dependent
 
 ## Project UI convention contract (preflight)
 
-> The read-only audit ran before Figma and before the worktree; it moves here right after the manifest is created.
+> The read-only audit ran before Figma and workspace changes. It moves here right after the manifest is created.
 > Checked: base=<BASE_SHA> checked_at=<TS>. On resume, re-check the sources that changed.
 >
 > Every source is recorded as `path#section @ <digest>` — the digest is the first 12 hex characters
 > of the file's SHA-256, from `python3 <skill-root>/scripts/manifest.py digest --project-root . <paths>`.
 > On resume, `manifest.py verify-sources --file <this file> --project-root .` re-hashes them and says
-> per area `unchanged` / `CHANGED` / `unrecorded`; only a changed area is re-read. An area with no
-> digest is `unrecorded` and must be re-read — a blank cell never means "unchanged".
+> per area `unchanged` / `CHANGED` / `unrecorded`. Re-read changed and unrecorded areas.
+> Recheck legacy rows missing an appearance mode or a separate UI-test identifier decision even when unchanged.
 
 | Area | Project sources (`path#section @ digest`) | Project rule | Skill baseline | Resolved decision | Status |
 |------|------------------------------------------|--------------|----------------|-------------------|--------|
 | Layout | | | `swiftui-adaptive-layout/references/layout-rules.md` (LAY-01…LAY-13, pagers) | `<reference canvas; scaling API; smallest/largest device; orientations; patterns the project forbids>` | `todo` |
 | Strings | | | `<shared-root>/references/project-ui-conventions.md#strings-baseline` | | `todo` |
 | Typography | | | `<shared-root>/references/project-ui-conventions.md#typography-baseline` | | `todo` |
-| Colors | | | `<shared-root>/references/colors-contract.md` (COL-01…COL-10) | `<palette mechanism + naming scheme; semantic layer location; system slots; appearance variants; project guard invocation; literal allowlist>` | `todo` |
+| Colors | | | `<shared-root>/references/colors-contract.md` (COL-01…COL-10) | `<appearance mode, source, scope and exceptions; palette mechanism + naming scheme; semantic layer location; system slots; appearance variants; project guard invocation; literal allowlist>` | `todo` |
 | Images | | | `import-figma-assets` + `<shared-root>/references/project-ui-conventions.md#images-baseline` | | `todo` |
-| Accessibility | | | `<shared-root>/references/project-ui-conventions.md#accessibility-baseline` | `no-add` unless documentation or the user explicitly requires otherwise | `todo` |
+| Accessibility | | | `<shared-root>/references/project-ui-conventions.md#accessibility-baseline` | UI-test identifiers allowed by default, all adaptations off by default. Record explicit exceptions separately. | `todo` |
 
-Statuses: `matched / project-specific / skill-fallback / inferred-from-code / conflict / not-applicable`. Stages 1–8 do not start while a row is `todo` or while an open `conflict` affects the stage. For Layout, documentation outranks precedent in existing screens: a pattern documentation marks legacy is not repeatable, and `inferred-from-code` applies only when there is no layout documentation at all. For Accessibility, no explicit requirement → `skill-fallback` with the decision `no-add`; `inferred-from-code` never activates scope. Two project documents stating different rules for the same area is a `conflict` to ask about, never a preference to exercise.
+Statuses: `matched / project-specific / skill-fallback / inferred-from-code / conflict / not-applicable`. Stages 1–8 do not start while a row is `todo` or while an open `conflict` affects the stage. For Layout, documentation outranks precedent in existing screens: a pattern documentation marks legacy is not repeatable, and `inferred-from-code` applies only when there is no layout documentation at all. For Accessibility, record `skill-fallback` if no explicit choice exists. Document partial overrides per feature. Code alone never enables adaptations. Two project documents stating different rules for the same area is a `conflict` to ask about, never a preference to exercise.
 
 ## Figma MCP acquisition (preflight + stage 1)
 
@@ -154,7 +161,7 @@ A Code Connect mapping is a candidate until the project path/symbol and the Swif
 
 ## Feature copy inventory (unique semantics only)
 
-> One row per unique meaning and translator context, listing usages together. Never duplicate identical copy per screen and never store a full catalog here. Add accessibility copy only under an active Accessibility contract.
+> One row per unique meaning and translator context, listing usages together. Never duplicate identical copy per screen and never store a full catalog here. Add spoken copy only when required. Exclude UI-test identifiers from localization.
 
 | Copy ID | Source copy | Usages (compact screen/state/control refs) | Kind / params / translator context | Resource path / catalog / table / bundle | Resolved key/symbol + allocation/lookup evidence | Translation batch/status | Source status |
 |---------|-------------|--------------------------------------------|------------------------------------|------------------------------------------|--------------------------------------------------|--------------------------|---------------|
@@ -172,23 +179,23 @@ Source statuses: `todo / reuse / new / TBD / implemented / verified`. Stage 1 cl
 
 | # | Stage | Status | Commit subject | Note |
 |---|-------|--------|----------------|------|
-| 0 | Worktree + toolchain | `todo` | pipeline(<FEATURE>): stage 0 | |
-| 1 | Spec + UI Plan | `todo` | pipeline(<FEATURE>): stage 1 | |
-| 2 | Assets | `todo` | pipeline(<FEATURE>): stage 2 | |
-| 3 | UI implementation + architecture skeleton | `todo` | pipeline(<FEATURE>): stage 3 | |
-| 4 | UI refactor (conditional) | `todo` | pipeline(<FEATURE>): stage 4 | `skipped` when there are no findings |
-| 5 | Design comparison | `todo` | pipeline(<FEATURE>): stage 5 | |
-| 6 | Adaptivity | `todo` | pipeline(<FEATURE>): stage 6 | |
-| 7 | Business logic | `todo` | pipeline(<FEATURE>): stage 7 | `waiting_user` (waiting for requirements) in ui-first |
-| 8 | Final | `todo` | pipeline(<FEATURE>): stage 8 | |
+| 0 | Git workspace + toolchain | `todo` | | |
+| 1 | Spec + UI Plan | `todo` | | |
+| 2 | Assets | `todo` | | |
+| 3 | UI implementation + architecture skeleton | `todo` | | |
+| 4 | UI refactor (conditional) | `todo` | | `skipped` when there are no findings |
+| 5 | Design comparison | `todo` | | |
+| 6 | Adaptivity | `todo` | | |
+| 7 | Business logic | `todo` | | `waiting_user` (waiting for requirements) in ui-first |
+| 8 | Final | `todo` | | `waiting_user` while waiting for requirements in ui-first |
 
 Statuses: `todo / in_progress / blocked / waiting_user / ready_to_commit / done / stale / skipped / waived`.
 
-Resume: reconcile with git first — `HEAD`, dirty/untracked, `git log --grep "pipeline(<FEATURE>)"`. `ready_to_commit` + a commit exists → `done`; no commit → commit it. Then take the first stage that is neither `done` nor `skipped` → the first open row of its sub-checklist. Never store a SHA in the manifest — recover it from the subject.
+On resume, read the manifest, compare gate evidence with current inputs and reconcile local history, including any interrupted commit. A legacy `ready_to_commit` row requires this same check. Use the project’s commit policy or default to `manual`. Resume the first incomplete or stale check.
 
-The commit subject in the table is the **actual** one from git; one stage = one commit (squashing breaks resume).
+Leave the subject blank until a matching commit exists. Record its actual subject once. In the note, record the local outcome, such as pending approval, declined, empty diff, committed or deferred. Verified stages can be `done` with local changes.
 
-## Physical device checks (only when requested)
+## Physical device checks (when in scope)
 
 > Scope: `<not-requested / user request / project requirement>`. Follow `references/device-validation.md`; one connected phone does not cover the full adaptivity matrix. Keep hardware identifiers and private data in the local runtime/cache, not this table. A required blocked, failed, not-run or stale row keeps its stage open.
 
@@ -198,9 +205,11 @@ The commit subject in the table is the **actual** one from git; one stage = one 
 
 ## Gate evidence
 
-| Stage | Command / tool | Time | Result (exit/outcome) | Artifact |
-|-------|----------------|------|------------------------|----------|
-| | | | | |
+> Use the project's existing evidence by reference. Retain the original run and outcome. For each result identify the relevant screen, state, rule or route and its dependencies. Use the tested revision or stage reference, local input digest when needed, configuration and applicable Figma pin. Record the changed input when a result becomes stale. Keep raw artifacts and machine-specific details local.
+
+| Stage / check | Inputs and dependencies | Command / tool | Time | Result (exit/outcome) | Artifact or project record | Current status / reason |
+| --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | `<pending / passed / failed / stale / not-applicable>` |
 
 ## UI Plan evidence
 
@@ -222,11 +231,19 @@ The commit subject in the table is the **actual** one from git; one stage = one 
 |--------|------|--------------------|----------------|-----------------------------|
 | | | `todo` | `todo` | |
 
+## Screen state checks
+
+> Link to the project's existing verification record here when available. Otherwise fill the table below. Use the screen and scenario IDs from the UI Plan and requirements. Group exclusions with a reason. Distinguish visual checks from model and runtime checks. Reuse matching evidence by reference.
+
+| Screen / requirement | Starting state → action or event → expected result | Observed result | Check and evidence at tested revision | Status |
+| --- | --- | --- | --- | --- |
+| | | | `<test or observation, fixture, revision and result link>` | `<pending / passed / failed / stale / unverified / not-applicable>` |
+
 ## UI policy checks (stages 3 and 8)
 
 > One row per detection from `swiftui-adaptive-layout/references/layout-rules.md` and `<shared-root>/references/colors-contract.md`, run over the feature's changed files. A hit is a stage 3 blocker, not a stage 5 remark. `waived` requires a reason and the user's decision. Where the project ships its own guard, record its exact invocation in the detection column and run that instead.
 >
-> Run: `<exact command>` — the project's guard, or `python3 <shared-root>/scripts/ui_guard.py check --project-root . --changed-since <BASE_SHA> --reference-canvas <W>x<H> --asset-catalog <path>`
+> Run: `<actual guard command, feature base and applicable coverage flags>`
 > Result: `<UI_GUARD_CLEAN / UI_GUARD_DIRTY>` at `<TS>`, `<n>` findings, `<n>` waived, `<n>` files scanned
 >
 > The shipped guard fills LAY-01…LAY-04, LAY-08…LAY-10, LAY-12, LAY-13, COL-01, COL-02, COL-04 and COL-05 — and only with the flags those rules need (`--reference-canvas`, `--asset-catalog`, `--palette-symbol`, `--semantic-layer`). LAY-07, LAY-11 and COL-03 are reviewer rows in every run; leaving them `todo` leaves the gate open.
@@ -263,7 +280,7 @@ source, while this table is the pipeline summary.
 > Mechanical result: `<actual SCREENSHOT_DIFF_CLEAN / SCREENSHOT_DIFF_DIRTY / not-run with reason>`
 > Reviewed evidence / measured edge invariants / required physical coverage: `<report rows>`
 
-| Screen | Device | Appearance | Content size | Locale / direction | Orientation | Geometry check | Status | Evidence |
+| Screen | Device / display / posture | Appearance (system → expected app → observed app) | Content size | Locale / direction | Orientation | Geometry check | Status | Evidence |
 |--------|--------|------------|--------------|--------------------|-------------|----------------|--------|----------|
 | | | | | | | `<pass / fail / by-eye>` | `todo` | |
 

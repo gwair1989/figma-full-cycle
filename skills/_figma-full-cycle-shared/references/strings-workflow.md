@@ -31,7 +31,7 @@ Record a compact contract in the manifest:
 
 If documentation does not answer everything, check only the missing points against build settings, existing resources and 2–3 representative call sites. Mark that `inferred-from-code` rather than presenting it as a documented rule. If there is neither a documented rule nor an unambiguous existing mechanism, set `conflict` and ask before the first new user-facing string.
 
-Accessibility copy enters the Strings contract only under an active Accessibility contract. The `no-add` Accessibility baseline creates no labels, hints or their keys.
+Include accessibility copy only when the resolved policy requires it. UI-test identifiers are nonlocalized and create no labels, hints or translation keys.
 
 ## 2. One compact inventory instead of reading catalogs
 
@@ -89,13 +89,14 @@ Pass only the Strings contract and its feature copy inventory rows into a worker
 
 ### Optional Xcode String Catalog tools
 
-Xcode 27 adds tools for reading, preparing and translating String Catalogs. Discover the actual
+For Xcode 27.3+, discover the actual
 `localization-edit` capability and inspect its schema only when this work is in scope; ordinary
 inventory/comparison continues through the pinned read-only helper. Tool availability does not
 authorize translations or replace the project-defined editor/extraction mechanism.
 
-- Treat preparation as a mutation: it can add project languages, create catalogs and remove stale
-  extracted keys. Do not use it as a discovery probe or a prerequisite for preview capture.
+- With Apple MCP, use `LocalizationStatus` for counts, `StringCatalogRead` for bounded filtered pages and `StringCatalogReadMetadata` for selected entries. Resolve a Swift symbol against the owning table and key before writing. Preserve path-qualified keys for validation.
+- `LocalizationPlanner` can build, sync catalogs, add languages and remove stale entries even when used as preparation. It is never a discovery probe. Use only within explicitly scoped localization work following its registered prerequisites.
+- Use `StringCatalogWriteStrings` only for approved manual entries or metadata, respecting its batch limit. Leave code-extracted additions to the build. Translation and variation edits use a separate authorized workflow. Keep removals outside the feature gate.
 - For authorized edits, restrict paths/keys/locales to the feature copy inventory and resolved
   ownership policy. If the tool cannot constrain its effects, use the existing scoped workflow.
   Translation drafts need the project's review process before being marked verified.
@@ -105,9 +106,13 @@ authorize translations or replace the project-defined editor/extraction mechanis
 - After a tool writes, use the same expected-entry `diff --strict`, `validate` and project build
   gate below. Unexpected deletions, languages or catalogs are findings, never silently allowlisted.
 
-See [Xcode 27 localization changes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes).
+See [Xcode 27.3 localization changes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_3-release-notes). The ordering fix depends on the host OS. Check for unrelated churn even with a current toolchain.
 
 ## 6. A key-level gate instead of a full diff
+
+Prepare the expected file/key pairs from the approved copy inventory before writing. Never generate the plan from the resulting diff. When the project has a localization preflight, use its documented inputs. Keep its project-local script separate from the shared helper below. Their commands differ even if both files are named `localization_context.py`. For a runner that supports them, set `IOS_LOCALIZATION_BASE` to the recorded `STRINGS_BASE_SHA` and `IOS_LOCALIZATION_ENTRIES` to the path to the same expected entries file. Leave deletion permissions unset. No project helper or environment variable is required for the standalone workflow.
+
+Reuse evidence from that run only for the same base, final resources, scope, plan and checks. Inspect missing-language, comment and placement warnings. A warning-only result cannot establish strict coverage. Run the remaining strict diff, validation or Xcode steps below wherever equivalent evidence is missing. If extraction changes resources, refresh affected checks on the final content. Do not rerun the entire preflight or build for each key.
 
 After the batched change, check only the localization files touched since the stage's base SHA, and only the expected feature keys:
 
@@ -126,7 +131,7 @@ python3 <shared-root>/scripts/localization_context.py validate \
 
 Expected entries are the exact set of physically touched `repo-relative-path::key` pairs, one per line in a newline or JSON array; unchanged reuse does not belong there. Write the path relative to the git root exactly as it appears in `FILE path=`. This preserves the key→catalog/locale link and stops a correct key from landing in the wrong resource. For a single file the short form `--keys-file` + `--paths-file` is acceptable, but with several paths, path-qualified entries are mandatory. A new localization file is forbidden by default and requires documented permission plus an explicit `--expected-added-path <repo-relative-path>`; deletion is never permitted. When zero key changes are expected, use the separate `--expect-no-key-changes` instead of mixing it with expectations.
 
-`diff --strict` blocks removals, missing or unexpected path-qualified entries, undeclared file lifecycle, translator-comment removal, raw/order/format churn and catalog-level metadata edits. `validate` checks parsing and duplicate keys, the basic `.stringsdict` schema and legacy plist syntax, and with `--xcode` runs an available `xcstringstool compile --dry-run` for changed `.xcstrings`. Run one real project build and the project's localization tests or lint in the order the mechanism requires: an auto-extraction build comes before the diff and is reused as gate evidence; manual resources are usually validated before the build. Do not run a second build when nothing changed after a successful extraction/project build. The project build stays the source of truth for placeholder/value-type and project-specific variant rules. Open the full raw diff only for a specific error and a narrow key or file fragment.
+`diff --strict` blocks removals, missing or unexpected path-qualified entries, undeclared file lifecycle, translator-comment removal, raw/order/format churn and catalog-level metadata edits. `validate` checks parsing and duplicate keys, the basic `.stringsdict` schema and legacy plist syntax, and with `--xcode` verifies the selected Xcode 27.3+ once before running `xcstringstool compile --dry-run` for changed `.xcstrings`. Run one real project build and the project's localization tests or lint in the order the mechanism requires: an auto-extraction build comes before the diff and is reused as gate evidence; manual resources are usually validated before the build. Do not run a second build when nothing changed after a successful extraction/project build. The project build stays the source of truth for placeholder/value-type and project-specific variant rules. Open the full raw diff only for a specific error and a narrow key or file fragment.
 
 The gate is complete when:
 

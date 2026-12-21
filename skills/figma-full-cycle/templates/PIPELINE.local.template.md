@@ -1,7 +1,12 @@
 # <FEATURE> — runtime state (gitignored, never in a PR)
 
-- Worktree: <ABS_PATH>
-- Simulator UDID: <UDID>
+- Original project directory: <ABS_PATH>
+- Selected project directory: <ABS_PATH>
+- Workspace decision: <EFFECTIVE_MODE_AND_REASON>
+- Git preflight: <ROOT_BRANCH_HEAD_OR_UNBORN_AND_LOCAL_CHANGE_COUNTS>
+- Local operations / conflicts / existing worktrees: <SUMMARY>
+- Preparation files checked in the selected directory: <PATHS_AND_GAPS_ONLY>
+- Simulator selector / runtime / actual UDID per run: <PROJECT_SELECTOR_OR_RUNNER_MANAGED> / <OS> / <UDID_WHEN_AVAILABLE>
 - Physical target / device identifiers (only when requested): <LOCAL_DETAILS_OR_NONE>
 - Physical app / build / control channel / input capability: <LOCAL_DETAILS_OR_NONE>
 - Device evidence directory / recorder manifest: <GITIGNORED_PATHS_OR_NONE>
@@ -9,8 +14,13 @@
 - Xcode version/build / developer directory: <VERSION_BUILD> / <PATH>
 - Project configuration format: <pbxproj / xcproj / not-applicable>
 - Build / preview / simulator UI providers: <SELECTED_BINDINGS_OR_NOT_USED>
-- Preview destination / configuration / provenance artifacts: <LOCAL_DETAILS_OR_NONE>
+- Preview definition / fixture / rendered destination / applied overrides / provenance: <LOCAL_DETAILS_OR_NONE>
 - Scheme / configuration: <SCHEME> / <CONFIG>
+- Test plan / configurations / scope: <PLAN_OR_SCHEME_DEFAULT> / <CONFIGURATIONS> / <TARGETS_OR_SUITE>
+- Run manifest / result bundle / executed cases / budget and warning results: <PER_RUN_OR_NONE>
+- Build / test / launch / final verification: <COMMANDS_AND_SOURCE_PER_OPERATION_WITHOUT_SECRETS>
+- Isolation / limits: <RUNNER_OR_LOCKS_AND_BUDGETS>
+- Reused build or test evidence: <RUN_ID_INPUTS_AND_PRODUCTS_OR_NONE>
 - DerivedData: <PATH>
 - Baseline build/test before changes: <result; known pre-existing failures>
 - Strings owning scope: <ABS_PATH_OR_NONE>

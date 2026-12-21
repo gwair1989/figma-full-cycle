@@ -13,6 +13,8 @@ read the relevant rule without starting implementation.
 
 ## Scope and inputs
 
+For Xcode operations verify Xcode 27.3+ in the selected environment, locally and on CI. Reuse current version evidence or check `xcodebuild -version`. Report an older or unknown toolchain and continue independent inspection.
+
 Accept the project/screens, relevant code or design, and the requested implementation, refactor
 or review. Figma, an MCP server, another skill, a pipeline manifest and a UI Plan are optional.
 The complete skill is this directory; copying it alone preserves its rules and references.

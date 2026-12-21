@@ -802,7 +802,7 @@ def git(root: Path, *arguments: str, check: bool = True) -> bytes:
 
 
 def git_context(root: Path) -> tuple[Path, str]:
-    git_root = Path(git(root, "rev-parse", "--show-toplevel").decode().strip()).resolve()
+    git_root = Path(os.fsdecode(git(root, "rev-parse", "--show-toplevel")).rstrip("\n")).resolve()
     try:
         scope = root.resolve().relative_to(git_root).as_posix()
     except ValueError as error:
@@ -823,8 +823,14 @@ def base_localization_paths(git_root: Path, scope: str, base: str) -> set[str]:
     return result
 
 
-def current_localization_paths(git_root: Path, scope_root: Path) -> set[str]:
-    return {path.relative_to(git_root).as_posix() for path in discover(scope_root)}
+def comparison_paths(git_root: Path, root: Path, scope: str, base: str) -> tuple[set[str], set[str]]:
+    """Keep all additions/deletions, but only read existing catalogs Git marks changed."""
+    baseline = base_localization_paths(git_root, scope, base)
+    current = {path.relative_to(git_root).as_posix() for path in discover(root)}
+    names = git(git_root, "diff", "--name-only", "--no-renames", "-z", base, "--", scope or ".")
+    changed = {os.fsdecode(path) for path in names.split(b"\0") if path}
+    candidates = (baseline ^ current) | changed
+    return baseline & candidates, current & candidates
 
 
 def git_blob(git_root: Path, revision: str, path: str) -> bytes | None:
@@ -887,8 +893,7 @@ def parse_expected_entries(values: Iterable[str]) -> set[tuple[str, str]]:
 def diff_command(args: argparse.Namespace) -> int:
     root = args.root.resolve()
     git_root, scope = git_context(root)
-    base_paths = base_localization_paths(git_root, scope, args.base)
-    current_paths = current_localization_paths(git_root, root)
+    base_paths, current_paths = comparison_paths(git_root, root, scope, args.base)
     expected = set(args.expected_key or []) | set(read_list_file(args.keys_file))
     expected_paths = normalize_repo_paths(set(args.expected_path or []) | set(read_list_file(args.paths_file)))
     expected_added_paths = normalize_repo_paths(
@@ -1081,8 +1086,7 @@ def diff_command(args: argparse.Namespace) -> int:
 
 def changed_current_paths(root: Path, base: str) -> tuple[set[Path], set[str]]:
     git_root, scope = git_context(root)
-    base_paths = base_localization_paths(git_root, scope, base)
-    current_paths = current_localization_paths(git_root, root)
+    base_paths, current_paths = comparison_paths(git_root, root, scope, base)
     result: set[Path] = set()
     deleted: set[str] = set()
     for relative in base_paths | current_paths:
@@ -1111,9 +1115,15 @@ def validate(args: argparse.Namespace) -> int:
     plutil_checked = 0
     for deleted in sorted(deleted_files):
         failures.append(f"path={quoted(deleted)} localization file deleted; run diff gate")
-    xcrun = shutil.which("xcrun")
-    if args.xcode and any(path.suffix == ".xcstrings" for path in paths) and not xcrun:
-        failures.append("--xcode requested for changed .xcstrings but xcrun is unavailable")
+    compile_catalogs = args.xcode and any(path.suffix == ".xcstrings" for path in paths)
+    if compile_catalogs:
+        try:
+            from xcode_version import check_xcode
+
+            print(check_xcode())
+        except (ImportError, RuntimeError) as error:
+            failures.append(f"--xcode requires Xcode 27.3+ and the bundled version check. {error}")
+            compile_catalogs = False
     for path in sorted(paths):
         label = path.relative_to(root).as_posix()
         try:
@@ -1135,7 +1145,7 @@ def validate(args: argparse.Namespace) -> int:
                 if process.returncode != 0:
                     message = compact(process.stderr.decode("utf-8", errors="replace"), 300)
                     failures.append(f"path={quoted(label)} plutil failed: {quoted(message, 240)}")
-            if args.xcode and path.suffix == ".xcstrings" and xcrun:
+            if compile_catalogs and path.suffix == ".xcstrings":
                 with tempfile.TemporaryDirectory(prefix="localization-context-") as output:
                     process = subprocess.run(
                         [

@@ -11,6 +11,8 @@ Select the layout by available space and actual content.
 
 ## Scope
 
+For Xcode operations verify Xcode 27.3+ in the selected environment, locally and on CI. Reuse current version evidence or check `xcodebuild -version`. Report an older or unknown toolchain and continue independent inspection.
+
 - Accept a view, project, failing configuration or supplied captures. Use the user's language.
   This folder works alone. No Figma, plugin, build tool, report file or sibling skill is
   required to analyze supplied evidence. A screenshot cannot establish touch bounds or code.

@@ -74,6 +74,6 @@ field dependencies, what ships as a stub, back behavior, how the flow is exited.
 - **Stage 5:** compare the implemented screens with the pinned Figma design, including a non-reference device size.
 - **Stage 6:** validate adaptivity across the required devices, appearances, content sizes, locales and keyboard states.
 - **Stage 7:** implement business logic and runtime navigation under the resolved architecture; verify with tests.
-- **Stage 8:** complete final review, repeat affected checks and commit the clean checkpoint.
+- **Stage 8:** complete final review, repeat affected checks and record the verified outcome under the project’s local commit policy.
 
 In `ui-first` mode, stages 7–8 wait for requirements after stage 6.

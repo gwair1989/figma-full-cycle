@@ -7,7 +7,7 @@
 `figma-full-cycle` is an orchestrator [Agent Skill](https://code.claude.com/docs/en/skills) for
 Claude Code and Codex. You give it the link to the parent frame of a feature in Figma; it drives the
 whole road from design to merged code — spec, assets, UI, design diff, adaptivity, logic, review —
-as eight gated stages, one commit per stage, with a tracked manifest as the source of truth.
+as eight gated stages, with a tracked manifest as the source of truth.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
@@ -58,15 +58,15 @@ A single "implement this Figma screen" prompt fails predictably on real features
 | Agent invents product behavior a static mockup never contained | Every unknown becomes a logged question or an explicit `TBD` — never a silent guess |
 | Agent ignores the project's own strings / typography / colors conventions | Read-only convention audit **before** Figma and before any edit; five resolved contract lines gate every stage |
 | Whole localization catalogs and raw MCP payloads burn the context window | Bounded read-only helpers, scoped Figma reads, sub-agent delegation, compact evidence in state |
-| One giant unreviewable commit | One stage = one commit, each behind a gate proven by a real command |
+| When does a stage produce a commit? | Choose `manual` (default), `confirm` or `per-stage`. [`git_commit_mode`](skills/figma-full-cycle/references/local-commits.md) |
 | "It's green" claimed without running anything | Gates require evidence: command, time, exit code, artifact path |
-| Design left the trunk dirty | Feature runs in its own branch + worktree; cleanup only after a confirmed merge |
+| Where should a task run? | The default `auto` reuses existing work, creates a branch for a new feature on a clean mainline and selects separate worktrees for parallel tasks. [`git_workspace_mode`](skills/figma-full-cycle/references/workspace-selection.md) |
 
 ## The pipeline
 
 | # | Stage | Gate (abridged) |
 |---|---|---|
-| 0 | Worktree — branch, secrets by symlink, build defaults, baseline build/test | Baseline recorded, manifest created |
+| 0 | Choose the Git workspace, check secrets and build settings, run baseline build and tests | Baseline recorded, manifest created |
 | 1 | Spec + UI Plan — screens, navigation map, asset inventory, copy inventory | Spec and `UI_PLAN.json` on disk, `ui_plan.py --phase ui` passes, blockers answered |
 | 2 | Assets — import by node-id inventory | Build succeeds, every asset verified present |
 | 3 | UI implementation + project architecture skeleton | UI Plan evidence fresh, strings verified, build succeeds, every screen/state done |
@@ -74,7 +74,7 @@ A single "implement this Figma screen" prompt fails predictably on real features
 | 5 | Design diff — per-screen comparison against the pinned Figma frame | Report on disk, mismatches fixed and re-checked |
 | 6 | Adaptivity — small/large screens, light/dark, content sizes, locales, keyboard | No clipping or overlap, evidence stored |
 | 7 | Business logic + runtime navigation + tests | `ui_plan.py --phase production` passes, tests pass, TBDs flagged |
-| 8 | Final review | Review clean, no stray user-facing literals, clean checkpoint committed |
+| 8 | Final review | Review clean, no stray user-facing literals, final evidence recorded |
 
 Two properties make this survivable in practice:
 
@@ -88,6 +88,7 @@ Two properties make this survivable in practice:
 - **Agent:** Claude Code or Codex (an adapter maps every capability to concrete tool names).
 - **Figma MCP** with read access, and `FIGMA_ACCESS_TOKEN` by stage 5.
 - **Python 3.9+** — standard library only, nothing to `pip install`.
+- Xcode operations require **[Xcode 27.3](docs/research/xcode-27.md)+** locally and on CI. Reviewing supplied captures or documents needs no local Xcode.
 - **Target project:** an Xcode/SwiftUI app. Architecture comes from the project's documentation
   or an explicit user decision. Missing, ambiguous or contradictory documentation → ask the user;
   source code and installed skills do not select the architecture. The decision and its source are
@@ -250,14 +251,14 @@ skills with pipeline context and import the report/evidence into the orchestrato
 skills/
 ├── _figma-full-cycle-shared/         # resources only, no SKILL.md
 │   ├── references/                  # Figma acquisition, UI contracts, validation context
-│   └── scripts/                     # screenshot_diff.py, ui_guard.py, localization_context.py
+│   └── scripts/                     # screenshot_diff.py, ui_guard.py, localization_context.py, xcode_version.py
 │       └── tests/                   # screenshot and UI guard suites
 ├── figma-full-cycle/
 │   ├── SKILL.md                     # orchestration, state, questions, gates
 │   ├── adapters/                    # Codex and Claude Code capability maps
 │   ├── references/                  # discovery, UI Plan, pitfalls, device integration
 │   │   └── stages/                  # 5/6 are companion handoff adapters
-│   ├── scripts/                     # ui_plan.py, manifest.py and tests
+│   ├── scripts/                     # git_preflight.py, ui_plan.py, manifest.py and tests
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
 ├── swiftui-compact-layout/         # standalone compact layout, probes and measurements
@@ -348,7 +349,7 @@ passing pair per screen.
   scan runs before every commit; values are never printed.
 - **No invented translations.** Source copy is not broadcast into other locales without a documented
   project policy; translation readiness is a separate gate.
-- **Merge is the user's call.** Passing stage 8 produces a PR-ready branch — never an automatic merge.
+- Stage 8 records the final review. Pushing, opening a PR and merging each require user authorization.
 
 ## Porting to another agent
 

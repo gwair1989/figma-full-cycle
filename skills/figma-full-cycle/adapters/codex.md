@@ -14,9 +14,9 @@ Maps the core capabilities (`../SKILL.md`) onto Codex. `AGENTS.md` and the Codex
 | Ask the user | a direct question in the reply; `request_user_input` only when that mechanism is available to the mode |
 | Subagent explorer | collaboration role `explorer` |
 | Subagent worker | `default` for analysis, or `worker` with explicit file ownership |
-| Create/remove a worktree | `superpowers:using-git-worktrees` + verified `git worktree add/remove` |
-| Show/set build defaults | selected provider's project/scheme/destination inspection; with XcodeBuildMCP, `session_show_defaults` / `session_set_defaults`; with CLI, explicit arguments |
-| Build / test / run | discovered Apple Xcode MCP, XcodeBuildMCP (`build_sim` / `test_sim` / `build_run_sim`) or project CLI; use the selected provider's schema |
+| Separate worktree only | Follow [workspace selection](../references/workspace-selection.md). For creation use `git worktree add` at the host's external location and attach it as directed by the host. Reuse an existing checkout without creating another. |
+| Show/set build defaults | read the project's effective settings and runner selection. With XcodeBuildMCP as the selected builder, inspect `session_show_defaults` before any scoped `session_set_defaults`. When that provider owns selection, pin the verified `simulatorId` and clear the name |
+| Build / test / run | [Command order](../../_figma-full-cycle-shared/references/xcode-capabilities.md#discovery) per operation. Follow explicit user instructions, project rules and suitable scripts or wrappers before MCP and direct system commands. |
 | Preview rendering | independently discover Apple `RenderPreview` or another rendering route; select and verify destination/configuration per shared Xcode capabilities |
 | Simulator UI input | independently discover observation/input/capture tools; XcodeBuildMCP's `snapshot_ui` uses `elementRef`, other providers follow their own schema |
 | Debugging / profiling / localization | optional roles from discovery, activated only for the corresponding scoped work |
@@ -34,6 +34,7 @@ Roles come from `../references/capability-discovery.md`. Only the pinned identit
 | Stage | Role | Candidates seen in Codex catalogs | Fallback |
 |---|---|---|---|
 | 1 | `feature-spec` | bundled `figma-feature-spec`, exact registered name | — |
+| 1, 2, 3, 5, 8 | `design-source-read` | authenticated Figma MCP including the final pin check | no read path → blocker |
 | 2 | `asset-import` | pinned `import-figma-assets` | — |
 | 5–7, physical scope only | `physical-device-control` | bundled `device-usage`, exact registered name | report unavailable control; required physical UI checks stay blocked |
 | 1, 3 | `design-to-code-workflow` | the official Figma design→code skill under its catalog name or namespaced alias | absent → do not fake `skillNames`; use the registered generic implementation skill (`figma-implement-design` and the like) |
@@ -46,7 +47,7 @@ Roles come from `../references/capability-discovery.md`. Only the pinned identit
 | 3, 7 | `app-architecture` | a discovered skill matching the documented or user-confirmed project architecture | implement the resolved architecture contract directly; unresolved → ask the user |
 | 7 | `test-authoring` | the stack's testing skill | the project's test conventions |
 | 8 | `code-review` | `swift-code-reviewer` | an available `gsd-code-review`, else a manual review pass |
-| 0, 3, 5–8 | `build-run` | Apple Xcode MCP or XcodeBuildMCP | the project's own build commands |
+| 0, 2–8 | `build-run` | user-directed or project commands and wrappers | compatible Apple Xcode MCP or XcodeBuildMCP, then permitted direct CLI |
 
 The optional Xcode roles and fallback rules live in
 [capability discovery](../references/capability-discovery.md); apply
@@ -58,19 +59,6 @@ Stage 3 context stays `clientLanguages=swift`, `clientFrameworks=swiftui`; pass 
 
 ## Parallel features
 
-Inside the current request — `collaboration.spawn_agent`. Separate Codex tasks only on an explicit user request.
+Use `collaboration.spawn_agent` only when available and authorized. Separate Codex tasks only on an explicit user request.
 
-## Preflight checklist
-
-- [ ] Project architecture is resolved from applicable documentation or an explicit user decision and ready for the manifest. Missing, ambiguous or contradictory documentation was raised with the user; code and installed skills did not choose the architecture. Bind `app-architecture` only after this resolution, including in `ui-first`.
-- [ ] `../references/capability-discovery.md` has been read in full; the sweep ran over the skills catalog / MCP tools / project-local tooling, and every role is bound, fallen back, or listed in the single blocker batch.
-- [ ] Before any Figma call, the read-only audit of Layout / Strings / Typography / Colors / Images / Accessibility per `<shared-root>/references/project-ui-conventions.md` is done; the six contract lines are ready to move into the manifest. For Strings, documentation was read and the contract resolved from the shared convention baseline first, then one compact inventory without a catalog dump. Accessibility without an explicit requirement → `skill-fallback: no-add`.
-- [ ] `<shared-root>/references/figma-mcp-acquisition.md` has been read in full; transport / read capabilities / optional capabilities / target / write=`disabled` are ready for the manifest.
-- [ ] The Figma URL is parsed locally; `fileKey` and `node-id` are known before the first real call.
-- [ ] `design-to-code-workflow` and `platform-design-translator` were resolved independently against the live catalog; the bound workflow skill is loaded before the first context call and only then appears in `skillNames`, spelled exactly as registered (with `resource:` when loaded as an MCP resource); otherwise a documented fallback was selected.
-- [ ] UI Plan template and validator are available; the self-check passes: `python3 <skill-root>/scripts/ui_plan.py validate --plan <skill-root>/templates/UI_PLAN.template.json --phase ui --allow-placeholders`.
-- [ ] Figma tools answer the `_whoami` auth probe and a real metadata-first call on the parent node, with the failure cause distinguished (auth / permission / node / transport). Code Connect or motion unavailable → record a `degraded` fallback, not a false global blocker; no Figma write tool was called.
-- [ ] The selected build provider can inspect the intended project/scheme/destination. If using XcodeBuildMCP, `session_show_defaults` responds; otherwise record the provider's equivalent or explicit CLI configuration. Optional Xcode capabilities have their own bindings/fallbacks.
-- [ ] `FIGMA_ACCESS_TOKEN` is available (stage 5) — otherwise a stage 5 blocker.
-
-Everything missing without a fallback goes out as one list, as a direct question to the user.
+Use the [shared preflight checks](../references/capability-discovery.md#preflight-checks).

@@ -8,7 +8,7 @@
 Claude Code y Codex. Le das el enlace al frame padre de una funcionalidad en Figma y dirige todo
 el recorrido desde el diseño hasta el código integrado: especificación, recursos, interfaz,
 comparación visual, adaptabilidad, lógica y revisión. Lo hace en ocho etapas con criterios de
-aprobación, un commit por etapa y un manifiesto versionado como fuente de verdad.
+aprobación y un manifiesto versionado como fuente de verdad.
 
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
@@ -60,15 +60,15 @@ Una sola instrucción como «implementa esta pantalla de Figma» falla de forma 
 | El agente inventa un comportamiento de producto que la maqueta estática nunca definió | Cada incógnita se registra como pregunta o como `TBD` explícito; nunca como suposición silenciosa |
 | El agente ignora las convenciones del proyecto sobre textos, tipografía y colores | Auditoría de convenciones de solo lectura **antes** de consultar Figma y de editar; cinco líneas de contrato resueltas condicionan cada etapa |
 | Los catálogos de localización completos y las respuestas MCP sin procesar consumen la ventana de contexto | Herramientas de solo lectura con salida acotada, consultas de Figma limitadas, delegación a subagentes y evidencias compactas en el estado |
-| Un único commit gigantesco que no se puede revisar | Una etapa = un commit, cada uno sujeto a un criterio demostrado con un comando real |
+| ¿Cuándo se crea un commit? | Elige `manual` (predeterminado), `confirm` o `per-stage`. [`git_commit_mode`](skills/figma-full-cycle/references/local-commits.md) |
 | Se afirma que «todo está en verde» sin ejecutar nada | Los criterios de aprobación exigen evidencia: comando, hora, código de salida y ruta del artefacto |
-| El trabajo de diseño deja sucia la rama principal | La funcionalidad se desarrolla en su propia rama y worktree; la limpieza se realiza solo tras confirmar la integración |
+| ¿Dónde se trabaja en cada tarea? | Por defecto, `auto` retoma el trabajo donde se inició, crea una rama para una función nueva si la rama principal está limpia y usa worktrees separados para tareas paralelas. [`git_workspace_mode`](skills/figma-full-cycle/references/workspace-selection.md) |
 
 ## El pipeline
 
 | # | Etapa | Criterio de aprobación (resumido) |
 |---|---|---|
-| 0 | Worktree: rama, secretos mediante enlaces simbólicos, valores de compilación y compilación/pruebas de referencia | Referencia registrada y manifiesto creado |
+| 0 | Elegir directorio y rama, verificar secretos y configuración, ejecutar compilación y pruebas de referencia | Referencia registrada y manifiesto creado |
 | 1 | Especificación + UI Plan: pantallas, mapa de navegación e inventarios de recursos y textos | Especificación y `UI_PLAN.json` en disco, `ui_plan.py --phase ui` correcto y bloqueos resueltos |
 | 2 | Recursos: importación según el inventario de node-id | Compilación correcta y presencia de cada recurso verificada |
 | 3 | Implementación de la interfaz + estructura de la arquitectura del proyecto | Evidencia del UI Plan actualizada, textos verificados, compilación correcta y todas las pantallas/estados terminados |
@@ -76,7 +76,7 @@ Una sola instrucción como «implementa esta pantalla de Figma» falla de forma 
 | 5 | Comparación de diseño: cada pantalla frente al frame de Figma fijado | Informe en disco, diferencias corregidas y verificadas de nuevo |
 | 6 | Adaptabilidad: pantallas pequeñas/grandes, modo claro/oscuro, tamaños de contenido, idiomas y teclado | Sin recortes ni solapamientos; evidencias guardadas |
 | 7 | Lógica de negocio + navegación en ejecución + pruebas | `ui_plan.py --phase production` correcto, pruebas superadas y TBD señalados |
-| 8 | Revisión final | Revisión sin hallazgos, sin literales sueltos visibles para el usuario y checkpoint limpio guardado en un commit |
+| 8 | Revisión final | Revisión sin hallazgos, sin literales sueltos visibles para el usuario y resultados finales documentados |
 
 Dos propiedades hacen que esto sea viable en la práctica:
 
@@ -91,6 +91,7 @@ Dos propiedades hacen que esto sea viable en la práctica:
 - **Agente:** Claude Code o Codex (un adaptador relaciona cada capacidad con nombres de herramientas concretos).
 - **Figma MCP** con acceso de lectura y `FIGMA_ACCESS_TOKEN` para la etapa 5.
 - **Python 3.9+**: solo biblioteca estándar; no hay nada que instalar con `pip install`.
+- Las operaciones con Xcode requieren **[Xcode 27.3](docs/research/xcode-27.md) o posterior** en local y en CI. Las capturas y los documentos existentes se pueden revisar sin instalar Xcode.
 - **Proyecto de destino:** una aplicación Xcode/SwiftUI. La arquitectura procede de la documentación
   del proyecto o de una decisión explícita del usuario. Si la documentación falta, es ambigua o
   contradictoria, se pregunta al usuario; el código fuente y las skills instaladas no eligen la
@@ -250,14 +251,14 @@ con el contexto del pipeline e incorporan el informe y las evidencias al manifie
 skills/
 ├── _figma-full-cycle-shared/         # solo recursos, sin SKILL.md
 │   ├── references/                  # obtención de datos de Figma, contratos de UI y contexto de validación
-│   └── scripts/                     # screenshot_diff.py, ui_guard.py, localization_context.py
+│   └── scripts/                     # screenshot_diff.py, ui_guard.py, localization_context.py, xcode_version.py
 │       └── tests/                   # pruebas de capturas y controles de UI
 ├── figma-full-cycle/
 │   ├── SKILL.md                     # orquestación, estado, preguntas y criterios de aprobación
 │   ├── adapters/                    # mapas de capacidades para Codex y Claude Code
 │   ├── references/                  # descubrimiento, UI Plan, errores frecuentes e integración de dispositivos
 │   │   └── stages/                  # 5/6 son adaptadores de delegación a skills complementarias
-│   ├── scripts/                     # ui_plan.py, manifest.py y pruebas
+│   ├── scripts/                     # git_preflight.py, ui_plan.py, manifest.py y pruebas
 │   ├── templates/                   # PIPELINE, PIPELINE.local, UI_PLAN
 │   └── agents/openai.yaml
 ├── swiftui-compact-layout/         # standalone compact layout, probes and measurements
@@ -351,8 +352,7 @@ de color. Se revisan visualmente todos los fallos y una pareja aprobada por pant
   principal; se realiza una búsqueda de secretos antes de cada commit y nunca se imprimen sus valores.
 - **No se inventan traducciones.** El texto de origen no se propaga a otros idiomas sin una política
   documentada del proyecto; la preparación de las traducciones tiene su propio criterio de aprobación.
-- **La integración la decide el usuario.** Superar la etapa 8 produce una rama lista para un PR,
-  nunca una integración automática.
+- La etapa 8 registra la revisión final. El usuario autoriza el envío de cambios, la apertura del PR y la integración.
 
 ## Adaptación a otro agente
 

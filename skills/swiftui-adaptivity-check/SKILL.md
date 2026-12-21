@@ -30,10 +30,18 @@ Unknown support boundaries are a coverage question; one reference device cannot 
 ## Workflow
 
 1. Build/label the required matrix from deployment target, screen states and resolved Layout,
-   Typography, Strings and Accessibility constraints. Alongside LAY-11 devices include light/dark,
+   Typography, Colors, Strings and Accessibility constraints. Alongside LAY-11 devices include both system appearances,
    supported content sizes, documented locales/directions and long copy, supported orientations,
    keyboard and safe-area cases. VoiceOver, Reduce Motion and increased contrast require an active
    Accessibility requirement.
+   If Dynamic Type is off, use the bounded fixed-size check in the [Accessibility contract](../_figma-full-cycle-shared/references/project-ui-conventions.md) within scope. For supported iPhone Duo scenarios record display and posture. Check required transitions and retained state in the running app. Use [approved UI routes](../_figma-full-cycle-shared/references/xcode-capabilities.md#tests-and-execution-evidence) when available.
+   Follow the [app appearance policy](../_figma-full-cycle-shared/references/project-ui-conventions.md#app-appearance).
+   Record system setting, expected app appearance and observed app appearance separately.
+   In the full cycle, switch the system theme with the affected screen open. Fixed modes must stay
+   fixed and `system` must follow the change, subject to documented exceptions. A forced preview
+   cannot prove this transition. Inspect actual foregrounds and backgrounds for text, icons, fields,
+   placeholders, pickers, toggles, lists, navigation and tab bars, sheets and alerts where present.
+   Reopen presented content and check it again. A mismatch or unreadable control fails the row.
    When source is available, review vertical `ScrollView` wrappers around screen content that
    has no list structure. Inspect extracted child views as well. A list structure can use
    `ForEach`, `List`, or an equivalent custom arrangement of repeated item rows. For a wrapper
@@ -52,7 +60,7 @@ Unknown support boundaries are a coverage question; one reference device cannot 
    native captures or prove runtime display transitions. Unsupported required overrides need a
    different capture route or an open row, not a default-device substitute.
 3. Choose evidence **per row**:
-   - **Actual design/mock available:** use recorded provenance/pin and run the shared helper when
+   - **Actual design/mock matching the app appearance available:** use recorded provenance/pin and run the shared helper when
      `sips` is available. Only rows with real references enter the batch plan:
 
      ```bash
@@ -64,7 +72,7 @@ Unknown support boundaries are a coverage question; one reference device cannot 
      Items are `{label, render, mock, ignore_top, ignore_bottom}`. Record actual markers/JSON.
      Follow shared Figma acquisition only when fetching Figma evidence; local design captures
      need no Figma call.
-   - **No design/mock, or no `sips`:** mark geometry `not-run` with its reason. Inspect **every
+   - **No matching design/mock, or no `sips`:** mark geometry `not-run` with its reason. Inspect **every
      row** against native bounds/project invariants. Do not fabricate a design from another render,
      stretch a reference-device capture into a mock, or emit a mechanical clean marker.
      Direct review is a complete supported validation path.

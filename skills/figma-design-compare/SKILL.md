@@ -38,6 +38,9 @@ COL-06/07 in the [Colors contract](../_figma-full-cycle-shared/references/colors
 2. Identify selected screens/states. Obtain the full screen/frame screenshot with its parent
    context; isolated icon/asset exports are not style references. Get exact typography/color
    values from design context and record deviations required by project conventions.
+   Pair each mock only with the matching effective app appearance. Record the system setting
+   separately. If a supported appearance has no matching mock, report the gap and verify its
+   usability during adaptivity review. Never claim visual fidelity for an absent reference.
 3. Capture each selected screen at reference size and at least one non-reference size, using
    Preview, simulator or requested native device capture. Supplied evidence lacking either size
    leaves coverage open. Runtime navigation is outside this comparison.
