@@ -11,7 +11,6 @@ comparación visual, adaptabilidad, lógica y revisión. Lo hace en ocho etapas 
 aprobación y un manifiesto versionado como fuente de verdad.
 
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
 ![Skills: 8](https://img.shields.io/badge/skills-8-blue)
 ![Dependencias de ejecución: ninguna](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![Interfaz de destino: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
@@ -380,10 +379,6 @@ automatizarlo antes de cada push:
 ```bash
 ln -sf ../../tools/pre-push .git/hooks/pre-push
 ```
-
-CI comprueba la estructura de las skills, los enlaces relativos, el comportamiento del paquete y
-del instalador y el grabador de dispositivo. Las suites más amplias de los validadores Python
-permanecen en el ejecutor local.
 
 ## Licencia
 

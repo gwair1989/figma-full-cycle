@@ -10,7 +10,6 @@ Claude Code وCodex. أعطها رابط الإطار الرئيسي لميزة 
 عبر ثماني مراحل لها بوابات تحقق، مع سجلّ تتبّع خاضع للتحكم في الإصدارات بوصفه مصدر الحقيقة.
 
 [![الترخيص: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![التكامل المستمر](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
 ![المهارات: 8](https://img.shields.io/badge/skills-8-blue)
 ![اعتماديات وقت التشغيل: لا توجد](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![واجهة المستخدم المستهدفة: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
@@ -362,9 +361,6 @@ python3 skills/_figma-full-cycle-shared/scripts/screenshot_diff.py compare \
 ```bash
 ln -sf ../../tools/pre-push .git/hooks/pre-push
 ```
-
-يفحص التكامل المستمر بنية المهارات والروابط النسبية وسلوك الحزمة والمثبّت ومسجّل الجهاز.
-وتبقى مجموعات اختبارات مدقّق Python الأكبر ضمن مشغّل الفحوص المحلي.
 
 ## الترخيص
 

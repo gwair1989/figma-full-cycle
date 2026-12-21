@@ -10,7 +10,6 @@
 分为设有验证关卡的八个阶段，并以纳入版本控制的清单作为事实依据。
 
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
 ![技能：8](https://img.shields.io/badge/skills-8-blue)
 ![运行时依赖：无](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![目标 UI：SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
@@ -352,9 +351,6 @@ python3 skills/_figma-full-cycle-shared/scripts/screenshot_diff.py compare \
 ```bash
 ln -sf ../../tools/pre-push .git/hooks/pre-push
 ```
-
-CI 检查技能结构、相对链接、打包/安装器行为和设备记录器。
-较大的 Python 验证器测试套件仍由本地检查运行器执行。
 
 ## 许可证
 

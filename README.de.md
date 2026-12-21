@@ -11,7 +11,6 @@ Anpassungsfähigkeit, Logik und Review — in acht Stufen mit Freigabeprüfungen
 und einem versionierten Manifest als verbindlicher Referenz.
 
 [![Lizenz: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
 ![Skills: 8](https://img.shields.io/badge/skills-8-blue)
 ![Laufzeitabhängigkeiten: keine](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![Ziel-UI: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
@@ -373,9 +372,6 @@ installieren das Plugin nicht in deinem Konto. So geschieht das automatisch vor 
 ```bash
 ln -sf ../../tools/pre-push .git/hooks/pre-push
 ```
-
-CI prüft die Skill-Struktur, relative Links, das Verhalten von Paket und Installer sowie den
-Geräte-Recorder. Die größeren Python-Validator-Testsuiten bleiben im lokalen Prüflauf.
 
 ## Lizenz
 

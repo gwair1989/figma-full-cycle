@@ -11,7 +11,6 @@
 ट्रैक किया गया मैनिफ़ेस्ट प्रामाणिक रिकॉर्ड का काम करता है।
 
 [![लाइसेंस: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
 ![स्किल: 8](https://img.shields.io/badge/skills-8-blue)
 ![रनटाइम निर्भरताएँ: कोई नहीं](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![लक्षित UI: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
@@ -365,9 +364,6 @@ python3 skills/_figma-full-cycle-shared/scripts/screenshot_diff.py compare \
 ```bash
 ln -sf ../../tools/pre-push .git/hooks/pre-push
 ```
-
-CI स्किल की संरचना, सापेक्ष लिंक, पैकेज/इंस्टॉलर के व्यवहार और डिवाइस रिकॉर्डर की जाँच करता है।
-बड़े Python वैलिडेटर टेस्ट सूट स्थानीय जाँच रनर में रहते हैं।
 
 ## लाइसेंस
 

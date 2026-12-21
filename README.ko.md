@@ -10,7 +10,6 @@
 리뷰를 진행합니다. 검증 관문이 있는 여덟 단계로 구성되며, 버전 관리되는 매니페스트를 기준 정보로 사용합니다.
 
 [![라이선스: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
 ![스킬: 8](https://img.shields.io/badge/skills-8-blue)
 ![런타임 의존성: 없음](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![대상 UI: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
@@ -369,9 +368,6 @@ macOS에 기본 포함된 `sips`가 필요합니다. 파이프라인은 이미 `
 ```bash
 ln -sf ../../tools/pre-push .git/hooks/pre-push
 ```
-
-CI는 스킬 구조, 상대 링크, 패키지/설치 프로그램 동작, 기기 기록기를 검사합니다.
-더 큰 Python 검증기 테스트 모음은 로컬 검사 실행기에서만 실행합니다.
 
 ## 라이선스
 

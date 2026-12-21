@@ -10,7 +10,6 @@ tout le parcours, de la conception au code fusionné — spécification, ressour
 en huit étapes soumises à validation, avec un manifeste versionné comme source de référence.
 
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![Intégration continue](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
 ![Compétences : 8](https://img.shields.io/badge/skills-8-blue)
 ![Dépendances d’exécution : aucune](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![Interface cible : SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
@@ -362,9 +361,6 @@ le plugin dans votre compte. Pour automatiser ces vérifications avant chaque pu
 ```bash
 ln -sf ../../tools/pre-push .git/hooks/pre-push
 ```
-
-L’intégration continue vérifie la structure des compétences, les liens relatifs, le comportement du paquet et de l’installateur, ainsi que l’enregistreur sur appareil.
-Les suites plus volumineuses du validateur Python restent dans le lanceur de vérifications local.
 
 ## Licence
 

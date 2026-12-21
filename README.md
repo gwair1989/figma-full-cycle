@@ -10,7 +10,6 @@ whole road from design to merged code — spec, assets, UI, design diff, adaptiv
 as eight gated stages, with a tracked manifest as the source of truth.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
 ![Skills: 8](https://img.shields.io/badge/skills-8-blue)
 ![Runtime deps: none](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![Target UI: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
@@ -374,9 +373,6 @@ the plugin into your account. To make that automatic before every push:
 ```bash
 ln -sf ../../tools/pre-push .git/hooks/pre-push
 ```
-
-CI checks skill structure, relative links, package/installer behavior and the device recorder.
-The larger Python validator suites stay in the local check runner.
 
 ## License
 

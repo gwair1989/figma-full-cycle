@@ -60,9 +60,11 @@ step "Skill structure"
 python3 "$REPO_ROOT/tools/lint_skills.py"
 record $? "lint_skills.py"
 
-step "install.sh syntax"
-bash -n "$REPO_ROOT/install.sh" && echo "OK"
-record $? "install.sh syntax"
+for script in install.sh check.sh tools/pre-push; do
+  step "$script syntax"
+  bash -n "$REPO_ROOT/$script" && echo "OK"
+  record $? "$script syntax"
+done
 
 if [ ${#FAILED[@]} -gt 0 ]; then
   printf '\n\033[31mFAILED:\033[0m %s\n' "${FAILED[*]}"

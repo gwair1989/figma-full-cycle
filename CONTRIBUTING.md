@@ -41,9 +41,10 @@ automatic:
 ln -sf ../../tools/pre-push .git/hooks/pre-push
 ```
 
-The Python validator suites run locally. CI covers skill structure and relative links, plugin
-packaging, isolated installer behavior and the device evidence helper. `check.sh` runs all of them;
-Node.js 22+ is required for the helper tests, with no npm dependencies.
+All repository checks run locally through `./check.sh`. The script also checks skill structure,
+relative links, plugin packaging, isolated installation, shell syntax and device evidence recording.
+The recorder tests require Node.js 22+ and use no npm dependencies. Run the full suite before
+pushing and include the result in the pull request.
 
 This repository is the canonical development and release location for all eight skills, including
 `device-usage`. Submit fixes, issues and pull requests here; the original `gwair1989/device-usage`

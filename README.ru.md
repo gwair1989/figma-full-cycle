@@ -11,7 +11,6 @@ Claude Code и Codex. Даёшь ссылку на родительский фр
 этапами с gate'ами, источник правды — tracked-манифест.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![CI](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml/badge.svg)](https://github.com/gwair1989/figma-full-cycle/actions/workflows/ci.yml)
 ![Skills: 8](https://img.shields.io/badge/skills-8-blue)
 ![Runtime deps: none](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 ![Target UI: SwiftUI](https://img.shields.io/badge/target-SwiftUI-orange)
@@ -373,9 +372,6 @@ Issues и PR приветствуются — см. [CONTRIBUTING.md](CONTRIBUTI
 ```bash
 ln -sf ../../tools/pre-push .git/hooks/pre-push
 ```
-
-CI проверяет структуру скиллов, ссылки, пакет, установщик и запись скриншотов. Большие Python-наборы
-проверок валидаторов остаются в локальном запуске.
 
 ## Лицензия
 
