@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check the selected CLI toolchain without opening a project or changing selection."""
+import argparse
 import re
 import subprocess
 import sys
@@ -28,6 +29,7 @@ def check_xcode():
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     try:
         print(check_xcode())
     except RuntimeError as error:

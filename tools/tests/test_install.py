@@ -1,3 +1,4 @@
+import os
 import subprocess
 import re
 import shutil
@@ -99,6 +100,7 @@ class InstallTests(unittest.TestCase):
                 for helper in ("screenshot_diff.py", "ui_guard.py", "localization_context.py", "xcode_version.py"):
                     command = subprocess.run(
                         [sys.executable, str(target / SHARED / "scripts" / helper), "--help"],
+                        env={**os.environ, "PATH": self.temp.name},
                         cwd=self.temp.name, text=True, capture_output=True,
                     )
                     self.assertEqual(command.returncode, 0, command.stderr)
