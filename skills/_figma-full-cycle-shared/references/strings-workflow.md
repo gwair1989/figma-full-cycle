@@ -106,7 +106,11 @@ authorize translations or replace the project-defined editor/extraction mechanis
 - After a tool writes, use the same expected-entry `diff --strict`, `validate` and project build
   gate below. Unexpected deletions, languages or catalogs are findings, never silently allowlisted.
 
-See [Xcode 27.3 localization changes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_3-release-notes). The ordering fix depends on the host OS. Check for unrelated churn even with a current toolchain.
+If keys move after `xcstringstool sync` or a String Catalog MCP edit outside Xcode, check the
+[macOS version of the host that wrote the catalog](xcode-capabilities.md#discovery).
+[Apple documents the key-order fix](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_3-release-notes)
+starting with macOS 27.3 Beta 2. On older or unknown hosts, flag a possible mismatch with
+the IDE's ordering. Keep `diff --strict` on every host. Never run sync just to diagnose the diff.
 
 ## 6. A key-level gate instead of a full diff
 

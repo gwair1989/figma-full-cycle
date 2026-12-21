@@ -4,6 +4,8 @@
 
 Require Xcode **27.3 or later** wherever Xcode work runs, including CI. Reuse current project version evidence or run `python3 <shared-root>/scripts/xcode_version.py` in the selected environment. This [read-only probe](../scripts/xcode_version.py) checks the CLI version and build selected by `xcrun`. Record the effective developer directory locally, accounting for `DEVELOPER_DIR`. Verify a different runner, MCP host or CI selection separately. On an older or unknown version, report the affected check, continue independent work and leave selection and permissions unchanged. Preserve the app's deployment target, Swift language mode and supported runtimes.
 
+**macOS 27.3+ is recommended.** Earlier supported hosts can still run the checks. Record the host macOS version and build alongside Xcode in local run evidence. Reuse the `macos` field from a current `prepare-ios-project` probe on the same host when available. Fill missing values with `sw_vers -productVersion` and `sw_vers -buildVersion` on the machine running the tool. Record `unknown` for unavailable values. Never infer the host OS from the SDK or simulator runtime.
+
 Choose a route separately for build, test, launch, capture and final verification, in order.
 
 1. Explicit user instructions for the operation.

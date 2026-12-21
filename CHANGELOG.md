@@ -6,6 +6,17 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.1] — 2026-12-21
+
+### Changed
+
+- Recommend macOS 27.3+ while keeping Xcode 27.3+ as the toolchain requirement.
+  Record each host's macOS version and build locally, reusing current `prepare-ios-project` evidence.
+- Check the writing host when String Catalog keys move after CLI sync or external MCP edits.
+  Strict catalog checks still apply on every host.
+- Distinguish missing desktop tools, macOS access denials and unresponsive Device Hub input
+  in both Claude Code and Codex.
+
 ## [1.4.0] — 2026-12-21
 
 ### Added

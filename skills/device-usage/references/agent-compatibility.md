@@ -19,6 +19,12 @@ A standalone skill in `~/.claude/skills/device-usage/` or `.claude/skills/device
 
 Perform input recovery autonomously only when a suitable tool is available and the scenario is authorized. Agent confirmation cannot replace the owner's Unlock/Trust/new-access actions. Keep the user's report of manual success as `reported-by-user` until the agent can verify the result itself.
 
+## Desktop access failures in either agent
+
+- **No native Computer Use tool.** Mark autonomous UI control unavailable. Continue permitted read-only diagnostics. Changing macOS permissions cannot supply a missing tool.
+- **Explicit access denial.** Record the requesting app, blocked operation and target locally. On [macOS 27.3+](https://developer.apple.com/documentation/macos-release-notes/macos-27_3-release-notes), Accessibility and System & App Protection Override are separate settings. Follow the actual prompt. If access is needed, ask the owner for the narrowest available grant to the affected app or evidence folder. Leave settings unchanged and continue independent checks.
+- **Device Hub is visible but input has no effect.** Check the selected device, connection and focus, then follow [channel recovery](control.md#recovery-after-a-no-op). A missed gesture alone does not establish a permission denial.
+
 ## Portable paths and evidence
 
 All links within the skill are relative to its `SKILL.md`. Resolve the helper's absolute path from the current installation; do not assume a username, `~/.agents`, `~/.claude`, or plugin-cache location.

@@ -11,6 +11,7 @@
 - Physical app / build / control channel / input capability: <LOCAL_DETAILS_OR_NONE>
 - Device evidence directory / recorder manifest: <GITIGNORED_PATHS_OR_NONE>
 - Project/workspace: <PATH>
+- Host macOS version / build per execution host: <VERSION_OR_UNKNOWN> / <BUILD_OR_UNKNOWN>
 - Xcode version/build / developer directory: <VERSION_BUILD> / <PATH>
 - Project configuration format: <pbxproj / xcproj / not-applicable>
 - Build / preview / simulator UI providers: <SELECTED_BINDINGS_OR_NOT_USED>

@@ -1,6 +1,6 @@
 {
   "name": "figma-full-cycle",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Eight skills for Figma implementation, specifications, Xcode assets, adaptive SwiftUI layout, compact screens, design comparison, adaptivity checks and physical iPhone testing. Xcode operations require 27.3+.",
   "author": { "name": "gwair1989", "url": "https://github.com/gwair1989" },
   "homepage": "https://github.com/gwair1989/figma-full-cycle",
